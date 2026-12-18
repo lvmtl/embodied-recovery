@@ -1,37 +1,76 @@
-# Embodied Recovery — 具身智能体记忆与纠错实验框架
+# Embodied Recovery · 机器人空间记忆实验
 
-项目提供一个轻量级、可复现的部分可观测机器人任务基准。智能体需要探索未知地图、拾取物体并送达指定位置。它只能感知相邻障碍物，动作可能随机失败。
+[English](README.md) · [逐轮实验数据](results/example.json) · [自动化测试](https://github.com/lvmtl/embodied-recovery/actions)
 
-两个策略共享相同的最短路径规划器：反应式基线仅使用当前观测，记忆策略则保存历史障碍物位置并重新规划。
+**机器人记住走过的路上有哪些墙，能多送达多少次？** 在同一批网格地图上对比两种策略，再接入自己的算法。只需 Python 3.10 及以上版本，普通 CPU 即可运行，运行时仅用标准库。
 
-## 快速体验
+## 为什么会原地绕圈？
 
-需要 Python 3.10 及以上，普通 CPU 即可运行，无第三方运行依赖。
+在种子为 1 的地图上，关闭随机移动失败后，两个智能体都顺利取到了包裹。下面是送货途中连续五次的位置记录。
 
-```bash
-python -m pip install -e .
-embodied-recovery --episodes 100 --output results/run.json
-python -m unittest discover -s tests -v
+```text
+只看当前观测    (6,4) → (6,3) → (6,4) → (6,3) → (6,4)    第 100 步超时
+记住所见的墙    (6,4) → (6,3) → (6,2) → (5,2) → (4,2)    第 39 步送达
 ```
 
-## 初步实验
+两个智能体都知道自己的位置和当前目标，只能看见上下左右相邻的墙。每走一步，它们都用广度优先搜索重新规划，假设未知格子可以通行。一堵墙离开视野后，第一种策略会忘记它，刚发现走不通的路线又成了候选。第二种策略在本轮内保留见过的墙，因此能绕开障碍。
 
-100 组配对地图，种子 0–99，9×9 网格，12% 移动失效率，每组最多100次动作。
+## 复现这次送货
 
-| 策略 | 成功率 | 全部任务平均动作数 |
-|---|---:|---:|
-| 反应式基线 | 13% | 91.00 |
-| 记忆策略 | 100% | 38.62 |
+```bash
+git clone https://github.com/lvmtl/embodied-recovery.git
+cd embodied-recovery
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+embodied-recovery --seed 1 --episodes 1 --slip 0
+```
 
-完整实验数据见 [results/example.json](results/example.json)。
+使用 Windows PowerShell 时，创建和激活环境的两条命令分别换成 `py -m venv .venv` 和 `.venv\Scripts\Activate.ps1`。命令行输出汇总指标，查看 `mean_steps`，应分别得到 100 和 39。上方的位置片段取自仿真过程。
 
-以上结果来自自建网格仿真。两种策略均在观测更新后重新规划，实验主要验证障碍物记忆的作用。现阶段尚未验证真实机器人、大语言模型或独立的错误诊断算法。
+## 对照实验：如果每一步都能走稳呢？
 
-## 后续研究
+```bash
+embodied-recovery --output results/run.json
+embodied-recovery --slip 0 --output results/no-slip.json
+```
 
-- 动态环境下的记忆失效与更新。
-- 显式错误诊断和自适应重规划。
-- 空间记忆置信度与容量限制。
-- 对接更丰富的机器人仿真平台。
+两次实验都使用种子 0–99，地图大小为 9×9，每轮最多执行 100 次动作。打滑时智能体停在原地。地图外圈保持畅通，保证目标可达。
 
-欢迎通过 Issue 或 Pull Request 参与讨论和改进。项目采用 MIT 许可证。
+| 打滑概率 | 反应式策略送达次数 | 记忆策略送达次数 | 平均步数（反应式 / 记忆） |
+|---|---:|---:|---:|
+| 12%（默认） | 13/100 | 100/100 | 91.00 / 38.62 |
+| 0% | 13/100 | 100/100 | 90.55 / 34.26 |
+
+关闭打滑后，成功率差距依然存在。这个实验衡量的是静态网格中的障碍物记忆。两个策略都逐步重规划，均未显式诊断失败原因。结果仅适用于当前地图生成方式、固定起终点和规划器。
+
+平均步数包含超时任务，每次超时计 100 步。`mean_successful_steps` 只统计成功轮次，两种策略对应的地图集合不同。JSON 文件记录配置、汇总和逐轮结果，可按种子配对查看。两条路线不同，遇到打滑的位置也可能不同。
+
+## 试试只记住最近两次观测
+
+安装后运行下方 Python 代码，即可在当前进程中加入第三种策略，和两种基线一起评测。
+
+```python
+from embodied_recovery.agents import shortest_action
+from embodied_recovery.benchmark import AGENTS, evaluate
+
+class TwoViews:
+    def __init__(self):
+        self.previous = frozenset()
+
+    def act(self, observation):
+        walls = self.previous | observation.walls
+        self.previous = observation.walls
+        return shortest_action(observation, set(walls))
+
+AGENTS["two_views"] = TwoViews
+report = evaluate(episodes=100, seed=0, budget=100, size=9, slip=0.12)
+for name, metrics in report["summary"].items():
+    print(name, format(metrics["success_rate"], ".0%"))
+```
+
+预期输出为 `reactive 13%`、`memory 100%` 和 `two_views 41%`。可以改变记忆窗口大小，再换一批种子验证。
+
+每轮都会重新创建策略实例。`act` 可返回 `north`、`east`、`south`、`west`，或在目标位置返回 `interact` 完成取件或送达。可查阅[观测与动作定义](src/embodied_recovery/world.py)、[策略实现](src/embodied_recovery/agents.py)和[指标计算](src/embodied_recovery/benchmark.py)。
+
+修改后运行 `python -m unittest discover -s tests -v` 检查结果。项目采用 [MIT 许可证](LICENSE)。

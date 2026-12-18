@@ -1,61 +1,76 @@
 # Embodied Recovery
 
-A small, reproducible research benchmark for memory-based recovery in partially observable embodied agents.
+[中文说明](README.zh-CN.md) · [Experiment data](results/example.json) · [Tests](https://github.com/lvmtl/embodied-recovery/actions)
 
-[中文说明](README.zh-CN.md)
+**How much does a delivery robot gain by remembering walls?** Compare two agents on the same grid, then plug in your own policy. Runs on a CPU with Python 3.10+ and the standard library.
 
-An agent must navigate an unknown grid, collect an object, and deliver it. It observes adjacent obstacles and its own position. Movement can fail stochastically. Two policies share the same optimistic shortest-path planner: a reactive baseline observes only the current neighborhood, while the memory policy accumulates observed obstacles and replans using updated observations.
+## Watch a planner get stuck
 
-## Quick start
+Both agents pick up the package. On the way back, one keeps revisiting the same two cells. Here are five consecutive positions from seed 1 with movement noise disabled.
 
-Python 3.10+ · No runtime dependencies · CPU only
+```text
+Reactive    (6,4) → (6,3) → (6,4) → (6,3) → (6,4)    timeout at step 100
+Memory      (6,4) → (6,3) → (6,2) → (5,2) → (4,2)    delivered at step 39
+```
+
+Both agents know their position and current goal. They see walls one cell away in four directions. Each step, the same breadth-first search treats unknown cells as open. The reactive agent forgets a wall as soon as it leaves view, so a blocked route looks promising again. The memory agent keeps every wall it sees during the episode.
+
+## Reproduce this case
 
 ```bash
+git clone https://github.com/lvmtl/embodied-recovery.git
+cd embodied-recovery
+python3 -m venv .venv
+source .venv/bin/activate
 python -m pip install -e .
-embodied-recovery --episodes 100 --output results/run.json
-python -m unittest discover -s tests -v
+embodied-recovery --seed 1 --episodes 1 --slip 0
 ```
 
-Without installation:
+On Windows PowerShell, use `py -m venv .venv` and `.venv\Scripts\Activate.ps1` for the two environment steps. The CLI prints summary metrics. Check `mean_steps` for 100 and 39. The position excerpts above come from the simulator.
+
+## Test what drives the gap
 
 ```bash
-PYTHONPATH=src python -m embodied_recovery.cli --episodes 100
+embodied-recovery --output results/run.json
+embodied-recovery --slip 0 --output results/no-slip.json
 ```
 
-## Reproducible baseline
+Each row uses seeds 0–99 on 9×9 maps with a 100-action budget. A slip leaves the agent in place. The outer border stays clear, so a route always exists.
 
-100 paired layouts, seeds 0–99, 9×9 grid, 12% movement-slip probability, 100-action budget per episode.
-
-| Policy | Success rate | Mean steps (all episodes) | Mean steps (successful) |
+| Slip probability | Reactive deliveries | Memory deliveries | Mean steps, reactive / memory |
 |---|---:|---:|---:|
-| Reactive | 13% | 91.00 | 30.77 |
-| Memory | 100% | 38.62 | 38.62 |
+| 12% (default) | 13/100 | 100/100 | 91.00 / 38.62 |
+| 0% | 13/100 | 100/100 | 90.55 / 34.26 |
 
-The full per-episode report is in [results/example.json](results/example.json). Mean steps over all episodes include failed episodes stopped at the budget. Successful-only means describe different subsets and should not be compared in isolation. Seeds are paired by layout. Action noise comes from a separately seeded per-episode random stream, so divergent trajectories can experience different failures.
+The gap persists with perfect movement. This experiment measures obstacle memory in static grids. Both agents replan every step. Neither diagnoses failures explicitly. The results apply to this map generator and planner, with fixed start and goal locations.
 
-These are toy-grid baseline results. The reactive planner can revisit states because it loses previously seen walls. The comparison isolates persistent obstacle memory; both policies already replan following each observation. It does not isolate an additional verification mechanism or establish performance on physical robots or large-language-model agents.
+Timeouts count as 100 steps here. `mean_successful_steps` averages only completed runs, so it covers different maps for each policy. The JSON contains `config`, `summary` and individual `episodes`. Pair runs by seed. Different paths can encounter different slips.
 
-## Experiment options
+## Try a two-observation memory
 
-```bash
-embodied-recovery --episodes 200 --seed 100 --size 11 --budget 200 --slip 0.2 --output results/noisy.json
+Run this Python example after installation. It adds a policy for the current process and evaluates all three on the same maps.
+
+```python
+from embodied_recovery.agents import shortest_action
+from embodied_recovery.benchmark import AGENTS, evaluate
+
+class TwoViews:
+    def __init__(self):
+        self.previous = frozenset()
+
+    def act(self, observation):
+        walls = self.previous | observation.walls
+        self.previous = observation.walls
+        return shortest_action(observation, set(walls))
+
+AGENTS["two_views"] = TwoViews
+report = evaluate(episodes=100, seed=0, budget=100, size=9, slip=0.12)
+for name, metrics in report["summary"].items():
+    print(name, format(metrics["success_rate"], ".0%"))
 ```
 
-The JSON report includes configuration, aggregate metrics and every episode. Tasks are guaranteed reachable via the clear perimeter and entry points.
+Expected output is `reactive 13%`, `memory 100%` and `two_views 41%`. Try changing the memory window and rerunning on new seeds.
 
-## Repository layout
+Each episode creates a fresh policy. Return `north`, `east`, `south`, `west` or `interact` to pick up or deliver at the goal. See [observations and actions](src/embodied_recovery/world.py), [policies](src/embodied_recovery/agents.py) and [metrics](src/embodied_recovery/benchmark.py).
 
-- `world.py`: observations, movement failures, pickup and delivery.
-- `agents.py`: shared BFS planner and two matched policies.
-- `benchmark.py`: paired evaluation and metrics.
-- `cli.py`: reproducible command-line entry point.
-- `tests/`: deterministic unit and integration tests.
-
-## Research extensions
-
-- Add moving obstacles and memory invalidation.
-- Compare explicit failure diagnosis and adaptive replanning against both baselines.
-- Track spatial belief uncertainty and memory capacity.
-- Add a richer simulator adapter (e.g. AI2-THOR or ManiSkill).
-
-See [LICENSE](LICENSE).
+Run `python -m unittest discover -s tests -v` to check your changes. [MIT license](LICENSE)
