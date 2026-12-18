@@ -1,0 +1,161 @@
+// A tick represents one action. Both agents observe the same terrain before moving.
+export const size = 9, limit = 100, pickup = 70, delivery = 37
+export const policies = {reactive:'反应式', fixed:'静态记忆', adaptive:'自适应记忆'}
+const cells = Array.from({length:size*size}, (_,i)=>i)
+const adjacent = cells.map(i => [i-size,i+1,i+size,i-1].filter(j =>
+  j>=0 && j<cells.length && Math.abs(j%size-i%size)<=1))
+
+function random(seed) {
+  let state = seed >>> 0
+  return () => {
+    state = (Math.imul(1664525,state) + 1013904223) >>> 0
+    return state / 4294967296
+  }
+}
+
+export function route(start, goal, walls) {
+  const queue = [start], parent = new Map([[start,null]])
+  for (const cell of queue) {
+    if (cell === goal) {
+      const path = []
+      for (let p=goal; p!==null; p=parent.get(p)) path.push(p)
+      return path.reverse()
+    }
+    for (const next of adjacent[cell]) {
+      if (walls.has(next) || parent.has(next)) continue
+      parent.set(next,cell)
+      queue.push(next)
+    }
+  }
+  return []
+}
+
+function agent(type) {
+  return {type,pos:0,goal:pickup,visited:[0],memory:[],steps:0,slips:0,
+    replans:0,done:false,status:'前往取件',plan:[],seen:[]}
+}
+
+function sense(a,walls,capacity) {
+  if (a.done) return
+  const local = adjacent[a.pos]
+  const before = a.memory
+  const visible = local.filter(i=>walls.includes(i))
+  if (a.type==='reactive') a.memory = visible
+  if (a.type==='fixed') a.memory = [...new Set([...before,...visible])]
+  if (a.type==='adaptive') {
+    // Re-observing a free square invalidates an old obstacle immediately.
+    a.memory = [...before.filter(i=>!local.includes(i)),...visible].slice(-capacity)
+  }
+  a.seen = local
+  a.plan = route(a.pos,a.goal,new Set(a.memory))
+  return before.filter(i=>!a.memory.includes(i) && local.includes(i)).length
+}
+
+export function create(config) {
+  const rand = random(config.seed)
+  const walls = cells.filter(i=> i%9>0 && i%9<8 && i>8 && i<72 &&
+    i!==pickup && i!==delivery && rand()<0.30)
+  const state = {tick:0,walls,changes:[],edits:[],agents:config.types.map(agent),
+    events:[{time:0,text:'地图就绪，两台机器人从左上角出发。'}]}
+  state.agents.forEach(a=>sense(a,walls,config.capacity))
+  return state
+}
+
+function log(s,text) {
+  s.events.unshift({time:s.tick,text})
+}
+
+// Reject changes that would trap a robot or disconnect the delivery task.
+export function toggle(s,i,manual=true) {
+  if (!cells.includes(i) || [0,pickup,delivery].includes(i) || s.agents.some(a=>a.pos===i)) return false
+  const walls = new Set(s.walls)
+  if (!walls.delete(i)) {
+    walls.add(i)
+    if (![0,...s.agents.map(a=>a.pos)].every(p=>route(p,pickup,walls).length) ||
+        !route(pickup,delivery,walls).length) return false
+  }
+  s.walls = [...walls]
+  s.changes = s.changes.filter(j=>j!==i)
+  if (walls.has(i)) s.changes.push(i)
+  if (manual) s.edits.push({time:s.tick,cell:i})
+  log(s,(manual?'手动':'环境')+(walls.has(i)?'添加':'移除')+'障碍 · 第 '+(Math.floor(i/9)+1)+' 行，第 '+(i%9+1)+' 列')
+  return true
+}
+
+function changeTerrain(s,config) {
+  if (!config.interval || s.tick%config.interval) return
+  const rand = random(config.seed ^ Math.imul(s.tick,2654435761))
+  if (s.changes.length && s.tick%(3*config.interval)===0) {
+    toggle(s,s.changes[0],false)
+    return
+  }
+  // Use a common candidate sequence, independent of either agent's planned path.
+  const first = s.tick===config.interval && config.interval<=8 ? config.interval : Math.floor(rand()*81)
+  for (let j=0;j<81;j++) if (toggle(s,(first+17*j)%81,false)) return
+}
+
+export function finished(s) {
+  return s.tick>=limit || s.agents.every(a=>a.done)
+}
+
+export function advance(s,config) {
+  if (finished(s)) return
+  s.tick++
+  changeTerrain(s,config)
+  const slip = random(config.seed ^ Math.imul(s.tick,2246822519))()<config.slip/100
+  for (const [index,a] of s.agents.entries()) {
+    if (a.done) continue
+    const note = text => log(s,String.fromCharCode(65+index)+' · '+text)
+    a.steps++
+    const expected = a.plan[1]
+    const cleared = sense(a,s.walls,config.capacity)
+    if (cleared && a.type==='adaptive') note('重新观测，清除失效障碍记忆')
+    if (a.pos===a.goal) {
+      if (a.goal===pickup) {
+        a.goal=delivery
+        a.status='已取件'
+        note('取件完成，转向送达点')
+      } else {
+        a.done=true
+        a.status='已送达'
+        a.plan=[]
+        note('成功送达')
+      }
+    } else {
+      if (a.type==='adaptive' && !a.plan.length) {
+        // Relax stale constraints, oldest first, preserving the current view.
+        while (!a.plan.length && a.memory.some(i=>!a.seen.includes(i))) {
+          a.memory.shift()
+          a.plan=route(a.pos,a.goal,new Set(a.memory))
+        }
+        note('路径中断，逐条撤销旧记忆')
+      }
+      const next = a.plan[1]
+      a.status=a.goal===pickup?'前往取件':'前往送达'
+      if (expected!==undefined && expected!==next && next!==undefined) {
+        a.replans++
+        a.status='重新规划'
+        note('结合新观测切换路线')
+      }
+      if (next===undefined) a.status='等待通路'
+      else if (slip) {
+        a.slips++
+        a.status='打滑重试'
+        note('移动失败，保留位置并重试')
+      } else {
+        a.pos=next
+        a.visited.push(next)
+        a.plan.shift()
+      }
+    }
+    if (!a.done && s.tick===limit) a.status='超时'
+    // Preserve the predicted next move so the next observation can correct it.
+    if (!a.done && a.status==='已取件') sense(a,s.walls,config.capacity)
+  }
+}
+
+export function trial(config) {
+  const s=create(config)
+  while (!finished(s)) advance(s,config)
+  return s.agents.map(({type,done,steps,replans,slips})=>({seed:config.seed,type,done,steps,replans,slips}))
+}

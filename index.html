@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Embodied Recovery · 具身智能实验室</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><span class="logo"><i></i></span>Embodied Recovery</div>
+  <nav><button id="live" class="active">对照实验</button><button id="batch">批量评测</button><button id="help">实验指南</button></nav>
+  <a href="https://github.com/lvmtl/embodied-recovery" target="_blank" rel="noopener">GitHub ↗</a>
+</div></header>
+<main class="wrap">
+<div class="heading"><div><div class="eyebrow">GRIDWORLD &nbsp; / &nbsp; V0.4</div><h1 id="title">动态避障实验</h1></div>
+<button id="export">↓ &nbsp;导出轨迹 JSON</button></div>
+<div class="layout">
+<section id="arena">
+ <div class="maps" id="maps"></div>
+ <div class="legend"><span><b class="wall"></b>障碍</span><span><b class="dynamic"></b>新增障碍</span><span><b class="known"></b>已知障碍</span><span><b class="parcel"></b>取件</span><span><b class="flag"></b>送达</span><span>┄ 计划路线</span></div>
+ <div class="controls panel">
+   <button id="play" class="primary">▶　开始</button><button id="step" title="单步前进">单步</button><button id="reset" aria-label="重置这一轮" title="重置这一轮">↺</button>
+   <input type="range" id="seek" min="0" max="0" value="0" aria-label="轨迹回放">
+   <output id="counter"></output>
+   <select id="speed" aria-label="播放速度"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option></select>
+ </div>
+ <p id="hint" role="status">点击任意地图增删障碍，两侧同步变化。拖动进度条可回放。</p>
+ <section class="panel log"><h2>事件记录</h2><div id="events"></div></section>
+</section>
+<section id="results" class="panel" hidden>
+ <h2>策略表现</h2><p>三个策略共享地图、环境变化与每步打滑抽样。从当前种子开始，逐轮递增。</p>
+ <div class="row"><select id="count" aria-label="评测轮数"><option>50</option><option selected>100</option><option>500</option></select> 轮 <button id="run" class="primary">运行评测</button></div>
+ <div id="chart" aria-live="polite"></div>
+</section>
+<aside class="panel">
+ <h2>实验设置</h2>
+ <label for="seed">地图种子</label>
+ <div class="row"><input id="seed" type="number" min="0" max="999999" value="3"><button id="shuffle">换一张</button></div>
+ <label for="interval">环境变化</label>
+ <select id="interval"><option value="0">静态地图</option><option value="3">每 3 步</option><option selected value="5">每 5 步</option><option value="10">每 10 步</option></select>
+ <label for="slip">移动失败率 <output id="noise"></output></label>
+ <input id="slip" type="range" value="10" min="0" max="100">
+ <label for="capacity">自适应记忆容量 <output id="cap"></output></label>
+ <input id="capacity" type="range" min="4" max="40" value="24">
+ <p>更改参数会重置实验。每轮最多 100 步。</p>
+ <div id="layers"><h2>地图图层</h2>
+ <label><input id="plan" type="checkbox" checked>计划路线</label>
+ <label><input id="trail" type="checkbox" checked>移动轨迹</label>
+ <label><input id="memory" type="checkbox" checked>障碍记忆</label></div>
+</aside>
+</div>
+</main>
+<dialog id="guide"><button id="close" aria-label="关闭">×</button>
+<h2>怎样看懂一次纠错？</h2>
+<p>机器人从左上角出发，先取黄色包裹，再送到蓝旗。它知道目标位置，只能看见上下左右四格。你看到的是整张地图。</p>
+<p>点击「单步」，在虚线前方加一堵墙。机器人靠近后会检查下一步，在发现原路线受阻时尝试绕行。地图下方会记录路线变化。橙色障碍可以被移除，带白点的格子表示上次决策使用的障碍记忆，可能已经过期。</p>
+<p>反应式只使用当前观测。静态记忆一直保留发现的墙。自适应记忆会移除重新看见的空地记录，容量满时淘汰最久未见的墙，找不到路时逐步撤销旧记录。三者均使用广度优先搜索。</p>
+<p>实线是走过的路，虚线是上次决策的预计路线。重规划次数统计新观测使预计下一步改变方向的次数。打滑消耗一步，机器人停在原地。回看时编辑地图会从该步重新开始推演。</p>
+<p>批量评测采用自动变化，不含手动编辑。网页使用独立的随机数生成器，种子与 Python 静态基准分别复现。</p>
+</dialog>
+</body></html>

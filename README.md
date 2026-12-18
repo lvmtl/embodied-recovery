@@ -2,6 +2,16 @@
 
 [中文说明](README.zh-CN.md) · [Experiment data](results/example.json) · [Tests](https://github.com/lvmtl/embodied-recovery/actions)
 
+**[Open the interactive lab ↗](https://lvmtl.github.io/embodied-recovery/)** · v0.4 · Chinese interface · No install
+
+Compare two agents on the same map. Press **开始** to start or **单步** to advance one action. Click a cell to add or remove a wall. Drag the timeline to replay a decision. Editing an earlier frame replaces the subsequent trajectory. **批量评测** compares reactive, static-memory and adaptive-memory policies on 50, 100 or 500 shared maps. Export a trace as JSON or batch results as CSV.
+
+The adaptive policy removes disproven walls, limits memory by recency and relaxes stale constraints when stuck. All policies replan after each observation. A reroute counts a changed next move after a fresh observation. Batch runs exclude manual edits and include timeouts in mean steps. The browser uses its own seeded generator and shared per-tick slip draws. The Python results below use a separate static benchmark.
+
+Run the web app locally with `python3 -m http.server 8000` from the repository root and open [localhost:8000](http://localhost:8000). Test the browser engine with Node.js 22+ using `node --test simulation.test.mjs`.
+
+## Python baseline
+
 **How much does a delivery robot gain by remembering walls?** Compare two agents on the same grid, then plug in your own policy. Runs on a CPU with Python 3.10+ and the standard library.
 
 ## Watch a planner get stuck
