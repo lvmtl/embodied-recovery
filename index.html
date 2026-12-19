@@ -15,7 +15,7 @@
   <a href="https://github.com/lvmtl/embodied-recovery" target="_blank" rel="noopener">GitHub ↗</a>
 </div></header>
 <main class="wrap">
-<div class="heading"><div><div class="eyebrow">WAREHOUSE &nbsp; / &nbsp; V0.6</div><h1 id="title">机器人仓库实验</h1></div>
+<div class="heading"><div><div class="eyebrow">WAREHOUSE &nbsp; / &nbsp; V0.7</div><h1 id="title">机器人仓库实验</h1></div>
 <button id="export">↓ &nbsp;导出轨迹 JSON</button></div>
 <section class="panel compare">
  <div class="row"><label for="mode">对比模式</label>
@@ -57,6 +57,15 @@
  <div id="chart" aria-live="polite"></div>
 </section>
 <aside class="panel">
+ <section class="physics">
+ <h2>刚体物理 <small>cannon-es</small></h2>
+ <label for="mu">地面摩擦系数 μ <output id="muText"></output></label>
+ <input id="mu" type="range" min="0.05" max="0.8" step="0.05" value="0.35">
+ <label for="velocity">目标速度 <output id="velocityText"></output></label>
+ <input id="velocity" type="range" min="1" max="3" step="0.25" value="3">
+ <button id="crash">碰撞演示</button>
+ <p>首步前方放置箱体。调高摩擦系数后再单步，对比撞击峰值。</p>
+ </section>
  <h2>实验设置</h2>
  <label for="seed">地图种子</label>
  <div class="row"><input id="seed" type="number" min="0" max="999999" value="3"><button id="shuffle">换一张</button></div>
@@ -76,6 +85,8 @@
 </main>
 <dialog id="guide"><button id="close" aria-label="关闭">×</button>
 <h2>怎样看懂一次纠错？</h2>
+<p>每段直线用 cannon-es 以 120 Hz 求解。底盘为空载 12 kg、载货 16 kg 的锁转球体，受重力、驱动力和滑动摩擦。行驶 0.72 米后滑行，随后主动纠偏，在目标附近停止。橙线显示撞击法向力，绿线显示地面摩擦力，曲线共用本段最大值作为纵轴上限。力值单位为牛顿。</p>
+<p>碰撞段数统计接触箱体或边界的行驶段。行驶秒数只累计直线运动，转向、取送和随机失步单独按动作计。轨迹按固定播放时长压缩展示。回放可以调整物理参数，策略仍按停靠后的格点决策。</p>
 <p>3D 仓库使用差速轮运动学和碰撞检测。每格 1 米，机器人先原地转向再前进；取件后包裹随车移动。视角联动，可点击「全景」复位。切换 2D / 3D 可保留当前进度。四策略回放使用固定地图。</p>
 <p>机器人从左上角出发，先取黄色包裹，再送到蓝旗。它知道目标位置，只能看见上下左右四格。你看到的是整张地图。</p>
 <p>点击「单步」，在虚线前方加一堵墙。机器人靠近后会检查下一步，在发现原路线受阻时尝试绕行。地图下方会记录路线变化。橙色障碍可以被移除，带白点的格子表示上次决策使用的障碍记忆，可能已经过期。</p>

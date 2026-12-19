@@ -1,3 +1,4 @@
+import {traverse} from './physics.js'
 // A tick represents one action. Both agents observe the same terrain before moving.
 import {size,initialPose,drive,scan} from './robot.js'
 export {size}
@@ -34,6 +35,7 @@ export function route(start, goal, walls) {
 
 function agent(type) {
   return {type,pose:initialPose(),pos:0,goal:pickup,visited:[0],memory:[],steps:0,slips:0,
+    motion:null,impacts:0,peakForce:0,driveTime:0,totalImpulse:0,
     replans:0,done:false,status:'前往取件',plan:[],seen:[]}
 }
 
@@ -132,6 +134,7 @@ function* tick(s,config) {
   changeTerrain(s,config)
   const slip = random(config.seed ^ Math.imul(s.tick,2246822519))()<config.slip/100
   for (const [index,a] of s.agents.entries()) {
+    a.motion=null
     if (a.done) continue
     const note = text => log(s,String.fromCharCode(65+index)+' · '+text)
     a.steps++
@@ -180,6 +183,16 @@ function* tick(s,config) {
       } else {
         const pose=drive(a.pose,next,s.walls)
         if (!pose) throw Error('底盘碰撞或目标不可达')
+        const leg=traverse(a.pos,next,s.walls,a.goal===delivery,config.physics || {mu:0.35,speed:3})
+        a.motion=leg
+        a.driveTime+=leg.seconds
+        a.totalImpulse+=leg.impulse
+        a.peakForce=Math.max(a.peakForce,leg.peak)
+        if (leg.peak>0) {
+          a.impacts++
+          a.status='碰撞后纠偏'
+          note('碰撞峰值 '+leg.peak.toFixed(0)+' N · 冲量 '+leg.impulse.toFixed(2)+' N·s')
+        }
         a.pose=pose
         a.pos=next
         a.visited.push(next)
@@ -207,5 +220,10 @@ export async function advanceWithModel(s,config,choose) {
 export function trial(config) {
   const s=create(config)
   while (!finished(s)) advance(s,config)
-  return s.agents.map(({type,done,steps,replans,slips})=>({seed:config.seed,type,done,steps,replans,slips}))
+  return s.agents.map(a=>summary(a,config.seed))
+}
+
+export function summary(a,seed) {
+  const {type,done,steps,replans,slips,driveTime,impacts,peakForce,totalImpulse}=a
+  return {seed,type,done,steps,replans,slips,driveTime,impacts,peakForce,totalImpulse,calls:a.decisions?.length || 0}
 }

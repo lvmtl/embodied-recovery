@@ -1,4 +1,4 @@
-import {create,advance,advanceWithModel,finished,toggle,policies,trial,delivery,pickup,limit} from './simulation.js'
+import {summary,create,advance,advanceWithModel,finished,toggle,policies,trial,delivery,pickup,limit} from './simulation.js'
 
 const $ = id => document.getElementById(id)
 import {requestChoice,promptFor} from './model.js'
@@ -88,7 +88,8 @@ function buildCard(index) {
     <select aria-label="${letter} 策略">${options}</select><small></small></div>
     <canvas class="scene" aria-label="${letter} 三维仓库"></canvas>
     <div class="board"><canvas width="900" height="900"></canvas></div>
-    <div class="stats"></div>`
+    <div class="stats"></div>
+    <section class="telemetry"><div class="reading"></div><canvas width="600" height="65" aria-label="当前行驶段摩擦力和碰撞力曲线"></canvas><div class="totals"></div></section>`
   card.querySelector('.scene').onwebglcontextlost=event=>{
     if (!card.isConnected || !spatial) return
     event.preventDefault()
@@ -108,7 +109,26 @@ function buildCard(index) {
 }
 let cards=[buildCard(0),buildCard(1)]
 
+function showForces(card,a) {
+  const leg=a.motion
+  card.querySelector('.reading').innerHTML=`<span>摩擦峰值 ${(leg?.friction||0).toFixed(1)} N</span>
+    <span>撞击峰值 ${Math.round(leg?.peak||0)} N</span>`
+  card.querySelector('.totals').textContent=`累计 ${a.driveTime.toFixed(2)} s · 碰撞 ${a.impacts} 段 · 峰值 ${Math.round(a.peakForce)} N`
+  const ctx=card.querySelector('.telemetry canvas').getContext('2d')
+  ctx.clearRect(0,0,600,65)
+  if (!leg) return
+  const top=Math.max(1,leg.friction,leg.peak)
+  for (const [index,color] of ['#096c54','#cb4921'].entries()) {
+    ctx.strokeStyle=color
+    ctx.lineWidth=3
+    ctx.beginPath()
+    leg.forces.forEach((sample,i)=>ctx.lineTo(600*i/(leg.forces.length-1),61-57*sample[index]/top))
+    ctx.stroke()
+  }
+}
+
 function draw(card,a,s,duration) {
+  showForces(card,a)
   card.querySelector('small').textContent=a.status
   const metrics=[['步数',a.steps],['已知墙',a.memory.length],['改道',a.replans],['打滑',a.slips]]
   card.querySelector('.stats').innerHTML=metrics.map(([name,n])=>
@@ -168,7 +188,9 @@ function pause() {
   clearInterval(timer)
   timer=null
 }
-function reset() {
+let crashDemo=false
+function reset(event) {
+  if (event?.target && !['mu','velocity','reset'].includes(event.target.id)) crashDemo=false
   pause()
   if (replay()) {
     $('interval').value=5
@@ -176,7 +198,10 @@ function reset() {
     $('capacity').value=24
   }
   $('seed').value=Math.min(replay()?7:999999,Math.max(replay()?3:0,Math.floor(Number($('seed').value))))
-  config={seed:+$('seed').value,interval:+$('interval').value,slip:+$('slip').value,
+  const physics={mu:+$('mu').value,speed:+$('velocity').value}
+  $('muText').value=physics.mu.toFixed(2)
+  $('velocityText').value=physics.speed.toFixed(2)+' m/s'
+  config={physics,seed:+$('seed').value,interval:+$('interval').value,slip:+$('slip').value,
     capacity:+$('capacity').value,types:cards.map(card=>card.querySelector('select').value)}
   $('noise').value=config.slip+'%'
   $('cap').value=config.capacity+' 格'
@@ -185,6 +210,7 @@ function reset() {
     config.model=replay()?'deepseek-r1:1.5b':settings().model
   }
   frames=[create(config)]
+  if (crashDemo) toggle(frames[0],2)
   cursor=0
   $('hint').textContent='点击任意地图增删障碍，两侧同步变化。拖动进度条可回放。'
   clearResults()
@@ -199,6 +225,7 @@ function edit(i) {
   const s=current()
   if (finished(s)) $('hint').textContent='本轮已结束，回到之前的步骤或重置后再编辑。'
   else if (toggle(s,i)) {
+    crashDemo=false
     frames.length=cursor+1
     $('hint').textContent='地图已同步更新。机器人会在下一次决策时观察相邻格。'
   } else $('hint').textContent='请避开起点、任务点和机器人，并保留至少一条通路。'
@@ -242,14 +269,28 @@ $('step').onclick=()=>{pause();step()}
 $('reset').onclick=reset
 $('speed').onchange=()=>{if(timer){pause();play()}}
 $('seek').oninput=()=>{pause();cursor=+$('seek').value;render()}
-$('shuffle').onclick=()=>{$('seed').value=replay()?(config.seed===7?3:config.seed+1):Math.floor(Math.random()*1000000);reset()}
-for (const id of ['slip','capacity']) $(id).oninput=reset
+$('shuffle').onclick=()=>{crashDemo=false;$('seed').value=replay()?(config.seed===7?3:config.seed+1):Math.floor(Math.random()*1000000);reset()}
+$('crash').onclick=()=>{
+  switchMode(false)
+  $('mode').value='classic'
+  $('mu').value=0.15
+  $('velocity').value=3
+  $('seed').value=3
+  $('slip').value=0
+  $('interval').value=0
+  configure()
+  edit(2)
+  crashDemo=true
+  step()
+}
+for (const id of ['mu','velocity','slip','capacity']) $(id).oninput=reset
 for (const id of ['seed','interval','count']) $(id).onchange=reset
 for (const id of ['plan','trail','memory']) $(id).onchange=render
 $('help').onclick=()=>{pause();render();$('guide').showModal()}
 $('close').onclick=()=>$('guide').close()
 
 function configure() {
+  crashDemo=false
   const four=withModel()
   const controls=document.querySelector('.controls')
   if (four) $('arena').prepend(controls)
@@ -347,8 +388,7 @@ $('run').onclick=async()=>{
         if (token!==job) return
       }
       for (const a of state.agents) {
-        data.push({seed,type:a.type,done:a.done,steps:a.steps,replans:a.replans,
-          slips:a.slips,calls:a.decisions?.length || 0})
+        data.push(summary(a,seed))
       }
     }
   } catch(error) {
@@ -369,23 +409,26 @@ $('run').onclick=async()=>{
     const mean=key=>(group.reduce((sum,row)=>sum+row[key],0)/count).toFixed(2)
     bars+=`<p>${labels[type]} · 送达率 <strong>${rate.toFixed(1)}%</strong></p>
       <meter aria-label="${labels[type]}送达率" value="${rate}" max="100"></meter>`
-    table+=`<tr><td>${labels[type]}</td><td>${mean('steps')}</td><td>${mean('replans')}</td><td>${mean('slips')}</td></tr>`
+    table+=`<tr><td>${labels[type]}</td><td>${mean('steps')}</td><td>${mean('replans')}</td><td>${mean('slips')}</td><td>${mean('driveTime')}</td><td>${mean('impacts')}</td><td>${mean('peakForce')}</td></tr>`
   }
-  $('chart').innerHTML=bars+`<table><thead><tr><th>策略</th><th>平均步数</th><th>平均改道</th><th>平均打滑</th></tr></thead>
-    <tbody>${table}</tbody></table><p>种子 ${replay()?[...new Set(rows.map(r=>r.seed))].join('、'):config.seed+'–'+(config.seed+count-1)} · 超时计 100 步，均值包含所有轮次。</p>`
+  $('chart').innerHTML=bars+`<table><thead><tr><th>策略</th><th>平均步数</th><th>平均改道</th><th>平均打滑</th><th>行驶 s</th><th>碰撞段</th><th>峰值 N</th></tr></thead>
+    <tbody>${table}</tbody></table><p>种子 ${replay()?[...new Set(rows.map(r=>r.seed))].join('、'):config.seed+'–'+(config.seed+count-1)} · 超时计 100 步，各列为全部轮次均值。</p>`
 }
 $('export').onclick=()=>{
-  const csv=['seed,type,done,steps,replans,slips,interval,slip_percent,capacity,mode,model,decisions',
+  const csv=['seed,type,done,steps,replans,slips,interval,slip_percent,capacity,mode,model,decisions,mu,speed_mps,drive_seconds,impact_legs,peak_N,impulse_Ns',
     ...rows.map(r=>[r.seed,r.type,r.done,r.steps,r.replans,r.slips,config.interval,config.slip,config.capacity,
-      config.mode || 'classic',(config.model || '').replace(/[^a-zA-Z0-9_.:/-]/g,'_').replace(/^-/,'_'),r.calls || 0].join(','))]
-  const content=batch?csv.join('\n'):JSON.stringify({version:'0.6.0',config,frames})
+      config.mode || 'classic',(config.model || '').replace(/[^a-zA-Z0-9_.:/-]/g,'_').replace(/^-/,'_'),r.calls || 0,config.physics.mu,config.physics.speed,r.driveTime,r.impacts,r.peakForce,r.totalImpulse].join(','))]
+  const content=batch?csv.join('\n'):JSON.stringify({version:'0.7.0',config,frames})
   const link=document.createElement('a')
   link.href=URL.createObjectURL(new Blob([content],{type:batch?'text/csv':'application/json'}))
   link.download='recovery-'+config.seed+(batch?'.csv':'.json')
   link.click()
   setTimeout(()=>URL.revokeObjectURL(link.href),1000)
 }
-if (new URLSearchParams(location.search).get('compare')==='4') {
+if (new URLSearchParams(location.search).has('impact')) {
+  reset()
+  $('crash').click()
+} else if (new URLSearchParams(location.search).get('compare')==='4') {
   $('mode').value='recorded'
   configure()
 } else reset()

@@ -2,13 +2,19 @@
 
 [中文说明](README.zh-CN.md) · [Experiment data](results/example.json) · [Tests](https://github.com/lvmtl/embodied-recovery/actions)
 
-**[Open the interactive lab ↗](https://lvmtl.github.io/embodied-recovery/)** · v0.6 · Chinese interface · No install
+**[Open the interactive lab ↗](https://lvmtl.github.io/embodied-recovery/)** · v0.7 · Chinese interface · No install
 
 ### [Compare all four robots in 3D](https://lvmtl.github.io/embodied-recovery/?compare=4)
 
 Press **开始**. Drag to orbit, use **跟随机器人** to follow each vehicle, and **全景** to reset the cameras. The four independent robots share a 9 × 9 m warehouse layout. Switch to **2D 地图** at any time without losing a frame. Click a floor tile or obstacle to edit the map in classic or live mode.
 
-The [differential-drive model](robot.js) turns in place and advances in one-metre increments. It checks a swept circular footprint against boxes and samples four adjacent directions at sensor height. JSON frames include position, yaw and wheel angles in radians. The simulation assumes a level floor, ideal turns and discrete slip events. It does not estimate forces or model suspension. [Three.js r160](THREE-LICENSE.txt) renders the scene locally. Browsers without WebGL use the 2D view.
+The [differential-drive model](robot.js) turns in place and advances in one-metre increments. It checks a swept circular footprint against boxes and samples four adjacent directions at sensor height. JSON frames include position, yaw and wheel angles in radians. The simulation assumes a level floor, ideal turns and discrete slip events. Turns and wheel angles are kinematic. Suspension and tire deformation are omitted.
+
+### [Run the contact experiment](https://lvmtl.github.io/embodied-recovery/?impact=1)
+
+The [physics layer](physics.js) uses [cannon-es 0.20.0](CANNON-LICENSE.txt) at 120 Hz. Each one-metre leg is rotated into a local lane with a ground plane, a rotation-locked spherical chassis (12 kg empty, 16 kg loaded) and the nearest box or boundary in braking range. Equivalent lanes reuse the same solution. The controller coasts after 0.72 m and actively corrects its stop. A stop within 6 mm is mapped back to the grid centre. Policies share settings and keep their original decision clock.
+
+At 3 m/s, change μ from 0.15 to 0.80 and press **单步**. Compare the peak normal impact force and travel time. JSON stores sampled displacement and [absolute floor friction, bumper normal force] in N. CSV includes cumulative impulse in N·s, legs with contact, peak impact and straight-line seconds. Peaks depend on solver settings. These are simulated values, not hardware measurements. [Three.js r160](THREE-LICENSE.txt) renders the scene locally. Browsers without WebGL use the 2D view.
 
 Compare two agents on the same map. Press **开始** to start or **单步** to advance one action. Click a cell to add or remove a wall. Drag the timeline to replay a decision. Editing an earlier frame replaces the subsequent trajectory. **批量评测** compares reactive, static-memory and adaptive-memory policies on 50, 100 or 500 shared maps. Export a trace as JSON or batch results as CSV.
 

@@ -33,11 +33,16 @@ export function drive(pose,cell,walls) {
     right:pose.right+(1-turn*axle/2)/wheelRadius}
 }
 
-export function interpolate(from,to,t) {
+export function interpolate(from,to,t,path) {
   const turn=to.yaw-from.yaw
   const fraction=Math.abs(turn)>0.001 ? 0.33 : 0
   const rot=fraction ? Math.min(t/fraction,1) : 1
-  const travel=Math.max(0,(t-fraction)/(1-fraction))
+  let travel=Math.max(0,(t-fraction)/(1-fraction))
+  if (path && travel<1) {
+    const sample=travel*(path.length-1)
+    const i=Math.floor(sample)
+    travel=path[i]+(path[i+1]-path[i])*(sample-i)
+  }
   const spin=turn*axle/(2*wheelRadius)*(rot-travel)
   const mix=key=>from[key]+(to[key]-from[key])*travel
   return {x:mix('x'),y:to.y,z:mix('z'),yaw:from.yaw+turn*rot,

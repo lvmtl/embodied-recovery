@@ -169,7 +169,7 @@ export function warehouse(canvas,edit,onCamera) {
       const start=performance.now()
       function frame(now) {
         const t=duration?Math.min(1,(now-start)/duration):1
-        pose=interpolate(from,a.pose,t)
+        pose=interpolate(from,a.pose,t,a.motion?.path)
         blocks.count=baseCount
         robot(pose,a,opts.color)
         paintFrame()

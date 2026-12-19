@@ -116,3 +116,38 @@ test('all policies reach the same cell centres as their chassis on every tick',(
     }
   }
 })
+
+import {solveLeg,dt} from './physics.js'
+
+test('floor friction and supporting force match the configured mass and gravity',()=>{
+  for(const mass of [12,16]) {
+    const leg=solveLeg(0.35,3,Infinity,mass)
+    assert.ok(Math.abs(leg.normal-mass*9.81)<1)
+    assert.ok(Math.abs(leg.friction-mass*9.81*0.35)<0.01)
+    assert.equal(leg.peak,0)
+    assert.equal(leg.path.length,leg.forces.length+1)
+  }
+})
+
+test('the same approach hits the box on a slippery surface and brakes on a rough one',()=>{
+  const slick=solveLeg(0.15,3,1.56)
+  const rough=solveLeg(0.8,3,1.56)
+  assert.ok(slick.peak>0)
+  assert.equal(rough.peak,0)
+  assert.ok(Math.max(...slick.path)>Math.max(...rough.path))
+  assert.ok(Math.abs(slick.path.at(-1)-1)<0.006)
+  assert.ok(Math.abs(slick.impulse-slick.forces.reduce((sum,pair)=>sum+pair[1]*dt,0))<1e-6)
+})
+
+test('physical movement survives replay and is counted once per impact leg',()=>{
+  const options={...config,physics:{mu:0.15,speed:3}}
+  const state=create(options)
+  toggle(state,2)
+  advance(state,options)
+  for (const a of structuredClone(state).agents) {
+    assert.equal(a.impacts,1)
+    assert.equal(a.peakForce,a.motion.peak)
+    assert.equal(a.driveTime,a.motion.seconds)
+    assert.ok(a.totalImpulse>0)
+  }
+})
