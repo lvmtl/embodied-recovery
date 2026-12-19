@@ -54,7 +54,7 @@ import {promptFor,requestChoice} from './model.js'
 test('recorded model choices replay on the exact same robot observations',async()=>{
   const recording=JSON.parse(readFileSync(new URL('decisions.json',import.meta.url)))
   for (const seed of recording.seeds) {
-    const episode={...config,types:[...config.types,'llm'],interval:5,slip:10,seed}
+    const episode={...config,types:[...config.types,'llm','feedback'],interval:5,slip:10,seed}
     const state=create(episode)
     const decisions=recording.episodes[seed]
     let i=0
@@ -150,4 +150,52 @@ test('physical movement survives replay and is counted once per impact leg',()=>
     assert.equal(a.driveTime,a.motion.seconds)
     assert.ok(a.totalImpulse>0)
   }
+})
+
+const paired={...config,types:['adaptive','feedback'],physics:{mu:0.15,speed:3}}
+
+test('an unexpected impact reduces only the following command',()=>{
+  const state=create(paired)
+  toggle(state,2)
+  advance(state,paired)
+  const [c,e]=state.agents
+  assert.equal(e.motion.peak,c.motion.peak)
+  assert.ok(e.motion.peak>0)
+  assert.equal(e.feedback.speed,2)
+  assert.equal(e.feedback.lastCommand,3)
+  advance(state,paired)
+  assert.equal(e.feedback.lastCommand,2)
+  assert.notDeepEqual(e.motion.path,c.motion.path)
+  assert.deepEqual(c.visited,e.visited)
+})
+
+test('slips cut speed to the floor and three stable legs permit recovery',()=>{
+  const state=create(paired)
+  const e=state.agents[1]
+  for(let i=0;i<6;i++) advance(state,{...paired,slip:100})
+  assert.equal(e.feedback.speed,1)
+  assert.equal(e.feedback.cuts,4)
+  for(let i=0;i<3;i++) advance(state,paired)
+  assert.equal(e.feedback.speed,1.25)
+  assert.equal(e.feedback.recoveries,1)
+  assert.equal(create(paired).agents[1].feedback.speed,3)
+})
+
+test('feedback reduces impacts without changing the route or slip samples',()=>{
+  const options={...paired,interval:5,slip:10}
+  let baseline=0,controlled=0
+  for (let seed=0;seed<20;seed++) {
+    const episode={...options,seed}
+    const state=create(episode)
+    while (!finished(state)) {
+      advance(state,episode)
+      const [c,e]=state.agents
+      assert.equal(c.pos,e.pos)
+      assert.equal(c.slips,e.slips)
+      assert.ok(e.feedback.speed>=1 && e.feedback.speed<=3)
+    }
+    baseline+=state.agents[0].impacts
+    controlled+=state.agents[1].impacts
+  }
+  assert.ok(controlled<baseline)
 })

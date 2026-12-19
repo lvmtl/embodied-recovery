@@ -131,3 +131,10 @@ button[aria-pressed=true]{background:var(--green);color:white;border-color:var(-
 #chart table{min-width:510px}
 #results{min-width:0}
 @media(max-width:670px){.telemetry{font-size:11px}.totals{text-align:left}}
+
+.card:nth-child(5){--tone:#096c54}
+#feedbackPanel{background:#edf8f3;border-color:#acd7c8;line-height:1.65;min-width:0}
+#feedbackPanel h2{color:#096c54;font-size:clamp(19px,2vw,32px);margin:12px 0 0}
+#feedbackPanel hr{border:0;border-top:1px solid #bad9cf;margin:14px 0}
+#chart table{min-width:760px}
+@media(max-width:670px){#feedbackPanel{padding:8px;font-size:12px}}

@@ -2,7 +2,16 @@
 
 [中文说明](README.zh-CN.md) · [Experiment data](results/example.json) · [Tests](https://github.com/lvmtl/embodied-recovery/actions)
 
-**[Open the interactive lab ↗](https://lvmtl.github.io/embodied-recovery/)** · v0.7 · Chinese interface · No install
+**[Open the interactive lab ↗](https://lvmtl.github.io/embodied-recovery/)** · v0.8 · Chinese interface · No install
+
+### [Compare five policies with physical feedback](https://lvmtl.github.io/embodied-recovery/?compare=5)
+
+Press **开始** and compare C and E in the feedback panel. E uses C's adaptive planner and identical slip samples. A rule-based controller changes the next speed command from completed observations without reading hidden obstacles or the friction setting.
+
+- Cut speed by 1 m/s after impact, 0.5 after slip or overshoot above 10 cm, or 0.25 for overshoot above 6.5 cm up to 10 cm.
+- Raise speed by 0.25 m/s after three consecutive slip-free, impact-free legs below 3.5 cm overshoot. Commands stay between 1 m/s and the user limit. Each trial starts fresh.
+- Speed does not change the route or random slip process. Travel time excludes turns and waiting. First impacts remain possible. JSON includes feedback observations and commands. CSV reports speed cuts and recoveries.
+- Reproduce in classic mode with seeds 0–99, interval 5, slip 10%, capacity 24, μ = 0.35 and 3 m/s. C and E both delivered 99%. Mean impact legs were 8.06 and 0, with 34.50 and 35.21 seconds driving respectively. These figures apply only to this simulation setup.
 
 ### [Compare all four robots in 3D](https://lvmtl.github.io/embodied-recovery/?compare=4)
 
@@ -16,7 +25,7 @@ The [physics layer](physics.js) uses [cannon-es 0.20.0](CANNON-LICENSE.txt) at 1
 
 At 3 m/s, change μ from 0.15 to 0.80 and press **单步**. Compare the peak normal impact force and travel time. JSON stores sampled displacement and [absolute floor friction, bumper normal force] in N. CSV includes cumulative impulse in N·s, legs with contact, peak impact and straight-line seconds. Peaks depend on solver settings. These are simulated values, not hardware measurements. [Three.js r160](THREE-LICENSE.txt) renders the scene locally. Browsers without WebGL use the 2D view.
 
-Compare two agents on the same map. Press **开始** to start or **单步** to advance one action. Click a cell to add or remove a wall. Drag the timeline to replay a decision. Editing an earlier frame replaces the subsequent trajectory. **批量评测** compares reactive, static-memory and adaptive-memory policies on 50, 100 or 500 shared maps. Export a trace as JSON or batch results as CSV.
+Compare two agents on the same map. Press **开始** to start or **单步** to advance one action. Click a cell to add or remove a wall. Drag the timeline to replay a decision. Editing an earlier frame replaces the subsequent trajectory. **批量评测** compares reactive, static-memory, adaptive-memory and feedback policies on 50, 100 or 500 shared maps. Export a trace as JSON or batch results as CSV.
 
 The adaptive policy removes disproven walls, limits memory by recency and relaxes stale constraints when stuck. All policies replan after each observation. A reroute counts a changed next move after a fresh observation. Batch runs exclude manual edits and include timeouts in mean steps. The browser uses its own seeded generator and shared per-tick slip draws. The Python results below use a separate static benchmark.
 
@@ -24,11 +33,11 @@ Run the web app locally with `python3 -m http.server 8000` from the repository r
 
 ### Four-way LLM comparison
 
-**体验 DeepSeek 对比** loads actual route choices recorded with DeepSeek R1 1.5B via Ollama. Press **开始** to replay, or **批量评测 → 运行评测** to compare seeds 3–7. The five recorded runs used 31 model decisions. Replay checks every prompt against [the recording](decisions.json) and makes no inference requests. Regenerate it with `node record.mjs` and a local `deepseek-r1:1.5b` model. Outputs can vary by runtime.
+**体验五策略对比** loads actual route choices recorded with DeepSeek R1 1.5B via Ollama. Press **开始** to replay, or **批量评测 → 运行评测** to compare seeds 3–7. The five recorded runs used 31 model decisions. Replay checks every prompt against [the recording](decisions.json) and makes no inference requests. Regenerate it with `node record.mjs` and a local `deepseek-r1:1.5b` model. Outputs can vary by runtime.
 
-**四策略 · 实时 LLM** accepts a full HTTPS Chat Completions URL, model ID and optional temporary key. Use only a trusted endpoint supporting browser CORS. Requests go directly to it. Keys stay in page memory and are excluded from exports. Start with one episode, up to 100 choices, with possible additional charges for retries. For local DeepSeek, serve this repository at `http://127.0.0.1:8000` with `python3 -m http.server 8000 --bind 127.0.0.1`, run Ollama with the model installed, and click **本机 Ollama**. Browsers and local servers may block calls from public pages to localhost.
+**五策略 · 实时 LLM** accepts a full HTTPS Chat Completions URL, model ID and optional temporary key. Use only a trusted endpoint supporting browser CORS. Requests go directly to it. Keys stay in page memory and are excluded from exports. Start with one episode, up to 100 choices, with possible additional charges for retries. For local DeepSeek, serve this repository at `http://127.0.0.1:8000` with `python3 -m http.server 8000 --bind 127.0.0.1`, run Ollama with the model installed, and click **本机 Ollama**. Browsers and local servers may block calls from public pages to localhost.
 
-The fourth agent combines adaptive obstacle memory with a model that chooses between BFS routes at dispatch, goal changes and invalidations. The model receives coordinates, directions, estimated steps and revisit counts. Forced moves require no call. Invalid replies stop the run. Automated tests use recordings and mock responses. The original three-policy benchmark is still available in classic mode.
+The fourth agent combines adaptive obstacle memory with a model that chooses between BFS routes at dispatch, goal changes and invalidations. The model receives coordinates, directions, estimated steps and revisit counts. Forced moves require no call. Invalid replies stop the run. Automated tests use recordings and mock responses. Classic mode compares four non-LLM policies.
 
 ## Python baseline
 

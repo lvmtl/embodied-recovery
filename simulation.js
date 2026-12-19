@@ -1,5 +1,5 @@
 import {traverse} from './physics.js'
-// A tick represents one action. Both agents observe the same terrain before moving.
+// A tick represents one action. All agents observe the same terrain before moving.
 import {size,initialPose,drive,scan} from './robot.js'
 export {size}
 export const limit = 100, pickup = 70, delivery = 37
@@ -33,6 +33,37 @@ export function route(start, goal, walls) {
   return []
 }
 
+// Keep planning identical to adaptive memory. Only completed observations
+// influence the next command. No map lookahead or surface coefficient is used.
+const adaptive = a => a.type==='adaptive' || a.type==='feedback'
+function updateSpeed(a,leg,note) {
+  const f=a.feedback
+  if (!f) return
+  const previous=f.speed
+  const over=leg ? Math.max(0,...leg.path.map(x=>x-1)) : null
+  f.overshoot=over
+  f.lastCommand=leg ? previous : null
+  if (!leg || leg.peak>0 || over>0.065) {
+    const impact=leg?.peak>0
+    f.reason=!leg?'打滑':impact?'撞击':'制动越位'
+    const reduction=impact ? 1 : !leg || over>0.10 ? 0.5 : 0.25
+    f.speed=Math.max(1,previous-reduction)
+    f.stable=0
+  } else {
+    f.stable=over<0.035 ? f.stable+1 : 0
+    f.reason='保持'
+    if (f.stable>=3 && previous<f.limit) {
+      f.speed=Math.min(f.limit,previous+0.25)
+      f.stable=0
+      f.reason='连续三段稳定'
+    }
+  }
+  if (f.speed===previous) return
+  if (f.speed<previous) f.cuts++
+  else f.recoveries++
+  note(f.reason+' · '+previous.toFixed(2)+' → '+f.speed.toFixed(2)+' m/s')
+}
+
 function agent(type) {
   return {type,pose:initialPose(),pos:0,goal:pickup,visited:[0],memory:[],steps:0,slips:0,
     motion:null,impacts:0,peakForce:0,driveTime:0,totalImpulse:0,
@@ -47,7 +78,7 @@ function sense(a,walls,capacity) {
   const visible=local.filter(i=>hits.includes(i))
   if (a.type==='reactive') a.memory = visible
   if (a.type==='fixed') a.memory = [...new Set([...before,...visible])]
-  if (a.type==='adaptive' || a.type==='llm') {
+  if (adaptive(a) || a.type==='llm') {
     // Re-observing a free square invalidates an old obstacle immediately.
     a.memory = [...before.filter(i=>!local.includes(i)),...visible].slice(-capacity)
   }
@@ -62,7 +93,13 @@ export function create(config) {
     i!==pickup && i!==delivery && rand()<0.30)
   const state = {tick:0,walls,changes:[],edits:[],agents:config.types.map(agent),
     events:[{time:0,text:'地图就绪，机器人从左上角出发。'}]}
-  state.agents.forEach(a=>sense(a,walls,config.capacity))
+  for (const a of state.agents) {
+    if (a.type==='feedback') {
+      const limit=config.physics?.speed ?? 3
+      a.feedback={limit,speed:limit,stable:0,cuts:0,recoveries:0,reason:'等待观测'}
+    }
+    sense(a,walls,config.capacity)
+  }
   return state
 }
 
@@ -140,7 +177,7 @@ function* tick(s,config) {
     a.steps++
     const expected = a.plan[1]
     const cleared = sense(a,s.walls,config.capacity)
-    if (cleared && a.type==='adaptive') note('重新观测，清除失效障碍记忆')
+    if (cleared && adaptive(a)) note('重新观测，清除失效障碍记忆')
     if (a.pos===a.goal) {
       if (a.goal===pickup) {
         a.goal=delivery
@@ -160,7 +197,7 @@ function* tick(s,config) {
         }
         yield* selectRoute(a,note)
       }
-      if (a.type==='adaptive' && !a.plan.length) {
+      if (adaptive(a) && !a.plan.length) {
         // Relax stale constraints, oldest first, preserving the current view.
         while (!a.plan.length && a.memory.some(i=>!a.seen.includes(i))) {
           a.memory.shift()
@@ -178,12 +215,16 @@ function* tick(s,config) {
       if (next===undefined) a.status='等待通路'
       else if (slip) {
         a.slips++
+        updateSpeed(a,null,note)
         a.status='打滑重试'
         note('移动失败，保留位置并重试')
       } else {
         const pose=drive(a.pose,next,s.walls)
         if (!pose) throw Error('底盘碰撞或目标不可达')
-        const leg=traverse(a.pos,next,s.walls,a.goal===delivery,config.physics || {mu:0.35,speed:3})
+        const physics=config.physics || {mu:0.35,speed:3}
+        const command=a.feedback ? {...physics,speed:a.feedback.speed} : physics
+        const leg=traverse(a.pos,next,s.walls,a.goal===delivery,command)
+        updateSpeed(a,leg,note)
         a.motion=leg
         a.driveTime+=leg.seconds
         a.totalImpulse+=leg.impulse
@@ -225,5 +266,5 @@ export function trial(config) {
 
 export function summary(a,seed) {
   const {type,done,steps,replans,slips,driveTime,impacts,peakForce,totalImpulse}=a
-  return {seed,type,done,steps,replans,slips,driveTime,impacts,peakForce,totalImpulse,calls:a.decisions?.length || 0}
+  return {seed,type,done,steps,replans,slips,driveTime,impacts,peakForce,totalImpulse,cuts:a.feedback?.cuts ?? 0,recoveries:a.feedback?.recoveries ?? 0,calls:a.decisions?.length || 0}
 }

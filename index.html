@@ -15,12 +15,12 @@
   <a href="https://github.com/lvmtl/embodied-recovery" target="_blank" rel="noopener">GitHub ↗</a>
 </div></header>
 <main class="wrap">
-<div class="heading"><div><div class="eyebrow">WAREHOUSE &nbsp; / &nbsp; V0.7</div><h1 id="title">机器人仓库实验</h1></div>
+<div class="heading"><div><div class="eyebrow">WAREHOUSE &nbsp; / &nbsp; V0.8</div><h1 id="title">机器人仓库实验</h1></div>
 <button id="export">↓ &nbsp;导出轨迹 JSON</button></div>
 <section class="panel compare">
  <div class="row"><label for="mode">对比模式</label>
- <select id="mode"><option value="classic">经典算法</option><option value="recorded">四策略 · DeepSeek 回放</option><option value="live">四策略 · 实时 LLM</option></select>
- <button id="demo">体验 DeepSeek 对比</button>
+ <select id="mode"><option value="classic">经典算法</option><option value="five">五策略 · DeepSeek 回放</option><option value="fiveLive">五策略 · 实时 LLM</option><option value="recorded">四策略 · DeepSeek 回放</option><option value="live">四策略 · 实时 LLM</option></select>
+ <button id="demo">体验五策略对比</button>
  <div id="views"><button id="space" aria-pressed="true">3D 仓库</button><button id="flat" aria-pressed="false">2D 地图</button></div></div>
  <div id="cameraBar" class="row">
   <button id="homeView">全景</button><button id="follow" aria-pressed="false">跟随机器人</button>
@@ -85,14 +85,15 @@
 </main>
 <dialog id="guide"><button id="close" aria-label="关闭">×</button>
 <h2>怎样看懂一次纠错？</h2>
+<p>物理纠错沿用自适应记忆路线。撞击、打滑或越过格心超过 6.5 cm 时降低下一段速度，连续三段无撞击且越位小于 3.5 cm 时逐级提速。打滑是共享的外部扰动，降速不会改变抽样。比较 C 和 E 的碰撞段、冲量与直行时间，转向和等待不计时。</p>
 <p>每段直线用 cannon-es 以 120 Hz 求解。底盘为空载 12 kg、载货 16 kg 的锁转球体，受重力、驱动力和滑动摩擦。行驶 0.72 米后滑行，随后主动纠偏，在目标附近停止。橙线显示撞击法向力，绿线显示地面摩擦力，曲线共用本段最大值作为纵轴上限。力值单位为牛顿。</p>
 <p>碰撞段数统计接触箱体或边界的行驶段。行驶秒数只累计直线运动，转向、取送和随机失步单独按动作计。轨迹按固定播放时长压缩展示。回放可以调整物理参数，策略仍按停靠后的格点决策。</p>
-<p>3D 仓库使用差速轮运动学和碰撞检测。每格 1 米，机器人先原地转向再前进；取件后包裹随车移动。视角联动，可点击「全景」复位。切换 2D / 3D 可保留当前进度。四策略回放使用固定地图。</p>
+<p>3D 仓库使用差速轮运动学和碰撞检测。每格 1 米，机器人先原地转向再前进；取件后包裹随车移动。视角联动，可点击「全景」复位。切换 2D / 3D 可保留当前进度。模型回放使用固定地图。</p>
 <p>机器人从左上角出发，先取黄色包裹，再送到蓝旗。它知道目标位置，只能看见上下左右四格。你看到的是整张地图。</p>
 <p>点击「单步」，在虚线前方加一堵墙。机器人靠近后会检查下一步，在发现原路线受阻时尝试绕行。地图下方会记录路线变化。橙色障碍可以被移除，带白点的格子表示上次决策使用的障碍记忆，可能已经过期。</p>
 <p>反应式只使用当前观测。静态记忆一直保留发现的墙。自适应记忆会移除重新看见的空地记录，容量满时淘汰最久未见的墙，找不到路时逐步撤销旧记录。三者均使用广度优先搜索。</p>
 <p>实线是走过的路，虚线是上次决策的预计路线。重规划次数统计新观测使预计下一步改变方向的次数。打滑消耗一步，机器人停在原地。回看时编辑地图会从该步重新开始推演。</p>
-<p>四策略模式中，D 使用自适应障碍记忆，出发、切换目标或路径失效时，为每个可行方向生成一条最短候选路线。模型根据方向、长度和重复访问数选路。只有一条路线时直接执行。取送件、避碰与打滑由仿真器处理。</p>
+<p>含模型的模式中，D 使用自适应障碍记忆，出发、切换目标或路径失效时，为每个可行方向生成一条最短候选路线。模型根据方向、长度和重复访问数选路。只有一条路线时直接执行。取送件、避碰与打滑由仿真器处理。</p>
 <p>回放使用五张固定地图的真实 DeepSeek 选路记录，锁定环境参数。实时模式可自由改图，支持兼容 Chat Completions 的接口，或本机 Ollama 的 DeepSeek R1。接口需允许当前网页来源。浏览器限制本机访问时可在本地运行网页。请求失败时暂停，避免混入其他算法的结果。</p>
 <p>批量评测采用自动变化，不含手动编辑。网页使用独立的随机数生成器，种子与 Python 静态基准分别复现。</p>
 </dialog>
