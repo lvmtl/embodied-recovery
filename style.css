@@ -138,3 +138,11 @@ button[aria-pressed=true]{background:var(--green);color:white;border-color:var(-
 #feedbackPanel hr{border:0;border-top:1px solid #bad9cf;margin:14px 0}
 #chart table{min-width:760px}
 @media(max-width:670px){#feedbackPanel{padding:8px;font-size:12px}}
+
+#health,.diagnosis{color:#075741;background:#e6f6ed;border-radius:9px;padding:9px 12px;font-size:13px;line-height:1.6;margin:10px 0}
+#health[data-state=pending],.diagnosis[data-state=pending]{background:#fff1cf;color:#754707}
+#health[data-state=stopped],.diagnosis[data-state=stopped]{background:#ffebe5;color:#9e3519}
+#faultLab input,#faultLab button{width:100%}
+#faultLab button{background:#096c54;color:white}
+#chart table{min-width:1080px}
+@media(max-width:670px){.diagnosis{font-size:11px;padding:5px}}

@@ -1,3 +1,4 @@
+import {checkpoint,healthSummary} from './faults.js'
 import {traverse} from './physics.js'
 // A tick represents one action. All agents observe the same terrain before moving.
 import {size,initialPose,drive,scan} from './robot.js'
@@ -137,7 +138,7 @@ function changeTerrain(s,config) {
 }
 
 export function finished(s) {
-  return s.tick>=limit || s.agents.every(a=>a.done)
+  return !!s.halted || s.tick>=limit || s.agents.every(a=>a.done)
 }
 
 function* selectRoute(a,note) {
@@ -167,6 +168,7 @@ function* selectRoute(a,note) {
 
 function* tick(s,config) {
   if (finished(s)) return
+  if (checkpoint(s,config,text=>log(s,text))) return
   s.tick++
   changeTerrain(s,config)
   const slip = random(config.seed ^ Math.imul(s.tick,2246822519))()<config.slip/100
@@ -222,9 +224,15 @@ function* tick(s,config) {
         const pose=drive(a.pose,next,s.walls)
         if (!pose) throw Error('底盘碰撞或目标不可达')
         const physics=config.physics || {mu:0.35,speed:3}
-        const command=a.feedback ? {...physics,speed:a.feedback.speed} : physics
+        const requested=a.feedback?.speed ?? physics.speed
+        const command={...physics,speed:a.restartLimit ? Math.min(1.25,requested) : requested}
+        if (a.restartLimit) {
+          note('驱动复位后试行 · '+command.speed+' m/s')
+          a.restartLimit=false
+        }
         const leg=traverse(a.pos,next,s.walls,a.goal===delivery,command)
         updateSpeed(a,leg,note)
+        if (a.feedback) a.feedback.lastCommand=command.speed
         a.motion=leg
         a.driveTime+=leg.seconds
         a.totalImpulse+=leg.impulse
@@ -266,5 +274,5 @@ export function trial(config) {
 
 export function summary(a,seed) {
   const {type,done,steps,replans,slips,driveTime,impacts,peakForce,totalImpulse}=a
-  return {seed,type,done,steps,replans,slips,driveTime,impacts,peakForce,totalImpulse,cuts:a.feedback?.cuts ?? 0,recoveries:a.feedback?.recoveries ?? 0,calls:a.decisions?.length || 0}
+  return {...healthSummary(a),seed,type,done,steps,replans,slips,driveTime,impacts,peakForce,totalImpulse,cuts:a.feedback?.cuts ?? 0,recoveries:a.feedback?.recoveries ?? 0,calls:a.decisions?.length || 0}
 }

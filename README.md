@@ -2,7 +2,22 @@
 
 [中文说明](README.zh-CN.md) · [Experiment data](results/example.json) · [Tests](https://github.com/lvmtl/embodied-recovery/actions)
 
-**[Open the interactive lab ↗](https://lvmtl.github.io/embodied-recovery/)** · v0.8 · Chinese interface · No install
+**[Open the interactive lab ↗](https://lvmtl.github.io/embodied-recovery/)** · v0.9 · Chinese interface · No install
+
+### [Run the five-policy fault experiment](https://lvmtl.github.io/embodied-recovery/?fault=1)
+
+Press **单步** three times to see the first failed check. Continue stepping or press **开始**. The demo injects faults before moves 3, 8 and 13. Only E has automatic repair enabled in this preset. Enable it for everyone or disable it for everyone to run a controlled comparison. The standard lab starts with injection off.
+
+| Injection | Observation | Intervention |
+| --- | --- | --- |
+| Range dropout | Missing scan, distinct from an empty scan | Switch to backup |
+| Pose drift | 40 cm offset against a dock marker, threshold 10 cm | Recalibrate |
+| Drive offline | Drive not ready | Reboot and cap the next actual leg at 1.25 m/s |
+| Both range channels down | Missing scan after switchover | Stop safely on the sixth failed check |
+
+The [preflight simulator](faults.js) corrupts device signals before motion. Diagnosis receives observations only. A new sample must verify the intervention. Transient faults last four checks. Active repair normally passes on check two, passive waiting on check five. Navigation, map changes, slip samples and LLM calls pause until all unfinished agents are ready. Later faults are skipped if the task ends early.
+
+CSV separates incidents, active repairs, spontaneous clearance, stops, checks to readiness and diagnostic codes. JSON incidents contain first evidence, actions and retest samples. Checks are excluded from drive seconds. The 6 versus 15 checks in the demo follow from the modeled durations and retry rules. These counts cannot establish hardware reliability or rank navigation policies.
 
 ### [Compare five policies with physical feedback](https://lvmtl.github.io/embodied-recovery/?compare=5)
 

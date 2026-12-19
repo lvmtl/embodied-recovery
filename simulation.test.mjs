@@ -199,3 +199,80 @@ test('feedback reduces impacts without changing the route or slip samples',()=>{
   }
   assert.ok(controlled<baseline)
 })
+
+import {diagnose,healthSummary} from './faults.js'
+
+const faults={...paired,fault:{kind:'mixed',start:3,mode:'feedback'}}
+test('diagnostics use observations, including valid empty scans',()=>{
+  const valid={ranges:[],offset:0,ready:true}
+  assert.equal(diagnose(valid),null)
+  assert.equal(diagnose({...valid,ranges:null}),'range')
+  assert.equal(diagnose({...valid,offset:-0.4}),'drift')
+  assert.equal(diagnose({...valid,ready:false}),'motor')
+})
+
+test('checks hold the navigation clock and distinguish passive from active recovery',()=>{
+  const s=create(faults)
+  advance(s,faults)
+  advance(s,faults)
+  const poses=s.agents.map(a=>a.pose)
+  for(let i=0;i<5;i++){
+    advance(s,faults)
+    assert.equal(s.tick,2)
+    assert.deepEqual(s.agents.map(a=>a.pose),poses)
+    assert.equal(healthSummary(s.agents[1]).restored,i===0?0:1)
+  }
+  assert.equal(healthSummary(s.agents[0]).cleared,1)
+  while(!finished(s)) advance(s,faults)
+  assert.deepEqual(healthSummary(s.agents[1]),{
+    faults:3,restored:3,cleared:0,stopped:0,checks:6,diagnoses:'range|drift|motor'})
+  assert.equal(healthSummary(s.agents[0]).checks,15)
+  assert.equal(s.agents[1].incidents[1].sample.offset,0)
+  assert.ok(s.agents.every(a=>a.done))
+})
+
+test('drive reboot caps the first actual motion, even after a slip',()=>{
+  const c={...paired,fault:{kind:'motor',start:1,mode:'all'}}
+  const s=create(c)
+  advance(s,c)
+  advance(s,c)
+  advance(s,{...c,slip:100})
+  assert.ok(s.agents[1].restartLimit)
+  advance(s,c)
+  assert.equal(s.agents[1].feedback.lastCommand,1.25)
+  assert.equal(s.agents[1].restartLimit,false)
+})
+
+test('a failed redundant scan stops safely and cannot call the model',async()=>{
+  const c={...paired,types:['llm','feedback'],fault:{kind:'dual',start:1,mode:'all'}}
+  const s=create(c)
+  for(let i=0;i<8;i++) await advanceWithModel(s,c,()=>assert.fail())
+  assert.ok(finished(s) && s.halted)
+  assert.equal(s.tick,0)
+  for(const a of s.agents){
+    assert.equal(a.pos,0)
+    assert.equal(healthSummary(a).stopped,1)
+    assert.equal(healthSummary(a).checks,6)
+    assert.equal(healthSummary(a).restored,0)
+  }
+})
+
+test('disabled injection preserves original trajectories',()=>{
+  assert.deepEqual(trial({...paired,fault:{kind:'off',start:1}}),trial(paired))
+})
+
+test('mixed faults preserve recorded model queries for every replay seed',async()=>{
+  const recording=JSON.parse(readFileSync(new URL('decisions.json',import.meta.url)))
+  for (const seed of recording.seeds) {
+    const c={...faults,seed,types:[...config.types,'llm','feedback'],interval:5,slip:10}
+    const s=create(c)
+    let calls=0
+    while(!finished(s)) await advanceWithModel(s,c,q=>{
+      const d=recording.episodes[seed][calls++]
+      assert.equal(promptFor(q),d.prompt)
+      return d.letter
+    })
+    assert.equal(calls,recording.episodes[seed].length)
+    assert.ok(s.agents.every(a=>a.incidents.length===3))
+  }
+})

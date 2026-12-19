@@ -1,3 +1,4 @@
+import {scenarios,healthSummary} from './faults.js'
 import {summary,create,advance,advanceWithModel,finished,toggle,policies,trial,delivery,pickup,limit} from './simulation.js'
 
 const $ = id => document.getElementById(id)
@@ -90,7 +91,7 @@ function buildCard(index) {
     <select aria-label="${letter} 策略">${options}</select><small></small></div>
     <canvas class="scene" aria-label="${letter} 三维仓库"></canvas>
     <div class="board"><canvas width="900" height="900"></canvas></div>
-    <div class="stats"></div>
+    <div class="stats"></div><div class="diagnosis" hidden></div>
     <section class="telemetry"><div class="reading"></div><canvas width="600" height="65" aria-label="当前行驶段摩擦力和碰撞力曲线"></canvas><div class="totals"></div></section>`
   card.querySelector('.scene').onwebglcontextlost=event=>{
     if (!card.isConnected || !spatial) return
@@ -132,6 +133,16 @@ function showForces(card,a) {
 
 function draw(card,a,s,duration) {
   showForces(card,a)
+  const badge=card.querySelector('.diagnosis')
+  const incident=a.incidents?.at(-1)
+  badge.hidden=!incident
+  if (incident) {
+    const h=healthSummary(a)
+    badge.dataset.state=incident.result
+    badge.textContent=scenarios[incident.diagnosis]+' · '+({
+      pending:a.status,restored:'已修复',cleared:'自然恢复',stopped:'安全停机'
+    })[incident.result]+' · 累计自检 '+h.checks+' 次'
+  }
   card.querySelector('small').textContent=a.status
   const metrics=[['步数',a.steps],['已知墙',a.memory.length],['改道',a.replans],['打滑',a.slips]]
   card.querySelector('.stats').innerHTML=metrics.map(([name,n])=>
@@ -193,7 +204,22 @@ function render(animate=false) {
   if (!batch) cards.forEach((card,i)=>draw(card,s.agents[i],s,duration))
   $('seek').max=frames.length-1
   $('seek').value=cursor
-  $('counter').textContent=cursor+' / '+limit
+  $('counter').textContent=s.tick+' / '+limit
+  const health=$('health')
+  health.hidden=config.fault.kind==='off'
+  if (!health.hidden) {
+    const active=s.agents.find(a=>a.incidents?.length)
+    const last=active?.incidents.at(-1)
+    health.dataset.state=s.halted?'stopped':s.checking?'pending':'ready'
+    const title=s.halted?'安全停机 · 复检失败':s.checking?
+      '导航暂停 · 第 '+s.checking.cycle+' 次自检':last?'复检通过 · 全员就绪':'待注入 · 第 '+config.fault.start+' 步前'
+    const evidence=last?.evidence
+    const reading=evidence ? (evidence.ranges===null?'无测距读数':!evidence.ready?'驱动未就绪':
+      '定位偏差 '+Math.round(evidence.offset*100)+' cm') : ''
+    const detail=last ? '第 '+last.step+' 步前 · '+scenarios[last.kind]+' ｜ '+reading+' → '+scenarios[last.diagnosis] :
+      $('fault').selectedOptions[0].textContent
+    health.textContent=title+'　'+detail+'　｜ '+$('repair').selectedOptions[0].textContent
+  }
   $('step').disabled=finished(s) || !!pending
   $('play').textContent=(timer || pending)?'Ⅱ　暂停':finished(s)?'↻　重播':cursor?'▶　继续':'▶　开始'
   $('events').innerHTML=s.events.map(e=>
@@ -218,7 +244,13 @@ function reset(event) {
   const physics={mu:+$('mu').value,speed:+$('velocity').value}
   $('muText').value=physics.mu.toFixed(2)
   $('velocityText').value=physics.speed.toFixed(2)+' m/s'
-  config={physics,seed:+$('seed').value,interval:+$('interval').value,slip:+$('slip').value,
+  const kind=$('fault').value
+  const maxStart=kind==='mixed'?90:100
+  $('faultStart').max=maxStart
+  $('faultStart').value=Math.max(1,Math.min(maxStart,Math.floor(+$('faultStart').value)))
+  $('faultStart').disabled=$('repair').disabled=kind==='off'
+  const fault={kind,start:+$('faultStart').value,mode:$('repair').value}
+  config={fault,physics,seed:+$('seed').value,interval:+$('interval').value,slip:+$('slip').value,
     capacity:+$('capacity').value,types:cards.map(card=>card.querySelector('select').value)}
   $('noise').value=config.slip+'%'
   $('cap').value=config.capacity+' 格'
@@ -290,6 +322,7 @@ $('shuffle').onclick=()=>{crashDemo=false;$('seed').value=replay()?(config.seed=
 $('crash').onclick=()=>{
   switchMode(false)
   $('mode').value='classic'
+  $('fault').value='off'
   $('mu').value=0.15
   $('velocity').value=3
   $('seed').value=3
@@ -301,7 +334,7 @@ $('crash').onclick=()=>{
   step()
 }
 for (const id of ['mu','velocity','slip','capacity']) $(id).oninput=reset
-for (const id of ['seed','interval','count']) $(id).onchange=reset
+for (const id of ['seed','interval','count','fault','faultStart','repair']) $(id).onchange=reset
 for (const id of ['plan','trail','memory']) $(id).onchange=render
 $('help').onclick=()=>{pause();render();$('guide').showModal()}
 $('close').onclick=()=>$('guide').close()
@@ -338,6 +371,15 @@ function configure() {
   if (requested) showView(true)
 }
 $('mode').onchange=configure
+function faultDemo() {
+  $('mode').value='five'
+  $('fault').value='mixed'
+  $('faultStart').value=3
+  $('repair').value='feedback'
+  configure()
+  switchMode(false)
+}
+$('faultDemo').onclick=faultDemo
 $('demo').onclick=()=>{$('mode').value='five';configure()}
 $('local').onclick=()=>{
   $('endpoint').value='http://127.0.0.1:11434/api/generate'
@@ -427,23 +469,25 @@ $('run').onclick=async()=>{
     const mean=key=>(group.reduce((sum,row)=>sum+row[key],0)/count).toFixed(2)
     bars+=`<p>${labels[type]} · 送达率 <strong>${rate.toFixed(1)}%</strong></p>
       <meter aria-label="${labels[type]}送达率" value="${rate}" max="100"></meter>`
-    table+=`<tr><td>${labels[type]}</td><td>${mean('steps')}</td><td>${mean('replans')}</td><td>${mean('slips')}</td><td>${mean('driveTime')}</td><td>${mean('impacts')}</td><td>${mean('peakForce')}</td><td>${mean('totalImpulse')}</td><td>${mean('cuts')}</td><td>${mean('recoveries')}</td></tr>`
+    table+=`<tr><td>${labels[type]}</td><td>${mean('steps')}</td><td>${mean('replans')}</td><td>${mean('slips')}</td><td>${mean('driveTime')}</td><td>${mean('impacts')}</td><td>${mean('peakForce')}</td><td>${mean('totalImpulse')}</td><td>${mean('cuts')}</td><td>${mean('recoveries')}</td><td>${mean('faults')}</td><td>${mean('restored')}</td><td>${mean('cleared')}</td><td>${mean('stopped')}</td><td>${mean('checks')}</td></tr>`
   }
-  $('chart').innerHTML=bars+`<table><thead><tr><th>策略</th><th>平均步数</th><th>平均改道</th><th>平均打滑</th><th>行驶 s</th><th>碰撞段</th><th>峰值 N</th><th>冲量 N·s</th><th>降速</th><th>提速</th></tr></thead>
-    <tbody>${table}</tbody></table><p>种子 ${replay()?[...new Set(rows.map(r=>r.seed))].join('、'):config.seed+'–'+(config.seed+count-1)} · 超时计 100 步，各列为全部轮次均值。</p>`
+  $('chart').innerHTML=bars+`<table><thead><tr><th>策略</th><th>平均步数</th><th>平均改道</th><th>平均打滑</th><th>行驶 s</th><th>碰撞段</th><th>峰值 N</th><th>冲量 N·s</th><th>降速</th><th>提速</th><th>故障</th><th>修复</th><th>自然恢复</th><th>停机</th><th>自检次数</th></tr></thead>
+    <tbody>${table}</tbody></table><p>种子 ${replay()?[...new Set(rows.map(r=>r.seed))].join('、'):config.seed+'–'+(config.seed+count-1)} · 超时计 100 步，各列为全部轮次均值。自检次数仅统计各车就绪前的检查，独立于步数和行驶秒数。</p>`
 }
 $('export').onclick=()=>{
-  const csv=['seed,type,done,steps,replans,slips,interval,slip_percent,capacity,mode,model,decisions,mu,speed_mps,drive_seconds,impact_legs,peak_N,impulse_Ns,speed_cuts,speed_recoveries',
+  const csv=['seed,type,done,steps,replans,slips,interval,slip_percent,capacity,mode,model,decisions,mu,speed_mps,drive_seconds,impact_legs,peak_N,impulse_Ns,speed_cuts,speed_recoveries,fault_kind,fault_start,repair_mode,faults,restored,cleared,stopped,checks,diagnoses',
     ...rows.map(r=>[r.seed,r.type,r.done,r.steps,r.replans,r.slips,config.interval,config.slip,config.capacity,
-      config.mode || 'classic',(config.model || '').replace(/[^a-zA-Z0-9_.:/-]/g,'_').replace(/^-/,'_'),r.calls || 0,config.physics.mu,config.physics.speed,r.driveTime,r.impacts,r.peakForce,r.totalImpulse,r.cuts,r.recoveries].join(','))]
-  const content=batch?csv.join('\n'):JSON.stringify({version:'0.8.0',config,frames})
+      config.mode || 'classic',(config.model || '').replace(/[^a-zA-Z0-9_.:/-]/g,'_').replace(/^-/,'_'),r.calls || 0,config.physics.mu,config.physics.speed,r.driveTime,r.impacts,r.peakForce,r.totalImpulse,r.cuts,r.recoveries,config.fault.kind,config.fault.start,config.fault.mode,r.faults,r.restored,r.cleared,r.stopped,r.checks,r.diagnoses].join(','))]
+  const content=batch?csv.join('\n'):JSON.stringify({version:'0.9.0',config,frames})
   const link=document.createElement('a')
   link.href=URL.createObjectURL(new Blob([content],{type:batch?'text/csv':'application/json'}))
   link.download='recovery-'+config.seed+(batch?'.csv':'.json')
   link.click()
   setTimeout(()=>URL.revokeObjectURL(link.href),1000)
 }
-if (new URLSearchParams(location.search).has('impact')) {
+if (new URLSearchParams(location.search).has('fault')) {
+  faultDemo()
+} else if (new URLSearchParams(location.search).has('impact')) {
   reset()
   $('crash').click()
 } else if (new URLSearchParams(location.search).get('compare')==='5') {
