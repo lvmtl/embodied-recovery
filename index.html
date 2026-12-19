@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Embodied Recovery · 具身智能实验室</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head>
@@ -14,8 +15,21 @@
   <a href="https://github.com/lvmtl/embodied-recovery" target="_blank" rel="noopener">GitHub ↗</a>
 </div></header>
 <main class="wrap">
-<div class="heading"><div><div class="eyebrow">GRIDWORLD &nbsp; / &nbsp; V0.4</div><h1 id="title">动态避障实验</h1></div>
+<div class="heading"><div><div class="eyebrow">GRIDWORLD &nbsp; / &nbsp; V0.5</div><h1 id="title">动态避障实验</h1></div>
 <button id="export">↓ &nbsp;导出轨迹 JSON</button></div>
+<section class="panel compare">
+ <div class="row"><label for="mode">对比模式</label>
+ <select id="mode"><option value="classic">经典算法</option><option value="recorded">四策略 · DeepSeek 回放</option><option value="live">四策略 · 实时 LLM</option></select>
+ <button id="demo">体验 DeepSeek 对比</button></div>
+ <div id="connection" hidden>
+   <label>完整接口地址<input id="endpoint" type="url" placeholder="https://…/v1/chat/completions" autocomplete="off"></label>
+   <label>模型名称<input id="model" placeholder="模型 ID" autocomplete="off"></label>
+   <label>API Key（可选）<input id="key" type="password" autocomplete="off" placeholder="仅本页使用"></label>
+   <button id="local">本机 Ollama</button>
+   <p>仅使用可信且允许跨域的接口。点击开始、单步或运行评测后，浏览器将路径摘要和密钥直接发往所填地址。密钥不存储、不导出。每轮最多 100 次选路，重试可能重复请求，服务商可能收费。</p>
+ </div>
+ <div id="modelInfo" role="status"></div>
+</section>
 <div class="layout">
 <section id="arena">
  <div class="maps" id="maps"></div>
@@ -30,8 +44,8 @@
  <section class="panel log"><h2>事件记录</h2><div id="events"></div></section>
 </section>
 <section id="results" class="panel" hidden>
- <h2>策略表现</h2><p>三个策略共享地图、环境变化与每步打滑抽样。从当前种子开始，逐轮递增。</p>
- <div class="row"><select id="count" aria-label="评测轮数"><option>50</option><option selected>100</option><option>500</option></select> 轮 <button id="run" class="primary">运行评测</button></div>
+ <h2>策略表现</h2><p>各策略共享地图、环境变化与每步打滑抽样。从当前种子开始，逐轮递增。回放模式在种子 3–7 之间循环。</p>
+ <div class="row"><select id="count" aria-label="评测轮数"><option>50</option><option selected>100</option><option>500</option></select> 轮 <button id="run" class="primary">运行评测</button><button id="stop" hidden>停止</button></div>
  <div id="chart" aria-live="polite"></div>
 </section>
 <aside class="panel">
@@ -44,7 +58,7 @@
  <input id="slip" type="range" value="10" min="0" max="100">
  <label for="capacity">自适应记忆容量 <output id="cap"></output></label>
  <input id="capacity" type="range" min="4" max="40" value="24">
- <p>更改参数会重置实验。每轮最多 100 步。</p>
+ <p id="resetInfo">更改参数会重置实验。每轮最多 100 步。</p>
  <div id="layers"><h2>地图图层</h2>
  <label><input id="plan" type="checkbox" checked>计划路线</label>
  <label><input id="trail" type="checkbox" checked>移动轨迹</label>
@@ -58,6 +72,8 @@
 <p>点击「单步」，在虚线前方加一堵墙。机器人靠近后会检查下一步，在发现原路线受阻时尝试绕行。地图下方会记录路线变化。橙色障碍可以被移除，带白点的格子表示上次决策使用的障碍记忆，可能已经过期。</p>
 <p>反应式只使用当前观测。静态记忆一直保留发现的墙。自适应记忆会移除重新看见的空地记录，容量满时淘汰最久未见的墙，找不到路时逐步撤销旧记录。三者均使用广度优先搜索。</p>
 <p>实线是走过的路，虚线是上次决策的预计路线。重规划次数统计新观测使预计下一步改变方向的次数。打滑消耗一步，机器人停在原地。回看时编辑地图会从该步重新开始推演。</p>
+<p>四策略模式中，D 使用自适应障碍记忆，出发、切换目标或路径失效时，为每个可行方向生成一条最短候选路线。模型根据方向、长度和重复访问数选路。只有一条路线时直接执行。取送件、避碰与打滑由仿真器处理。</p>
+<p>回放使用五张固定地图的真实 DeepSeek 选路记录，锁定环境参数。实时模式可自由改图，支持兼容 Chat Completions 的接口，或本机 Ollama 的 DeepSeek R1。接口需允许当前网页来源。浏览器限制本机访问时可在本地运行网页。请求失败时暂停，避免混入其他算法的结果。</p>
 <p>批量评测采用自动变化，不含手动编辑。网页使用独立的随机数生成器，种子与 Python 静态基准分别复现。</p>
 </dialog>
 </body></html>

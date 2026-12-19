@@ -1,0 +1,149 @@
+{
+  "model": "deepseek-r1:1.5b",
+  "seeds": [
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "interval": 5,
+  "capacity": 24,
+  "slip": 10,
+  "episodes": {
+    "3": [
+      {
+        "prompt": "Choose one route for a delivery robot on a 9x9 grid. Coordinates are x,y from top left.\nStart 0,0. Target 7,7.\nPrefer fewer steps and fewer previously visited cells. Avoid loops.\nA: east, 14 steps, 0 revisits\nB: south, 14 steps, 0 revisits\nReturn only the chosen letter.",
+        "letter": "A"
+      },
+      {
+        "prompt": "Choose one route for a delivery robot on a 9x9 grid. Coordinates are x,y from top left.\nStart 4,0. Target 7,7.\nPrefer fewer steps and fewer previously visited cells. Avoid loops.\nA: south, 10 steps, 0 revisits\nB: west, 12 steps, 1 revisits\nReturn only the chosen letter.",
+        "letter": "A"
+      },
+      {
+        "prompt": "Choose one route for a delivery robot on a 9x9 grid. Coordinates are x,y from top left.\nStart 7,4. Target 7,7.\nPrefer fewer steps and fewer previously visited cells. Avoid loops.\nA: north, 7 steps, 1 revisits\nB: east, 5 steps, 0 revisits\nC: west, 5 steps, 0 revisits\nReturn only the chosen letter.",
+        "letter": "A"
+      },
+      {
+        "prompt": "Choose one route for a delivery robot on a 9x9 grid. Coordinates are x,y from top left.\nStart 7,7. Target 1,4.\nPrefer fewer steps and fewer previously visited cells. Avoid loops.\nA: north, 9 steps, 0 revisits\nB: east, 11 steps, 5 revisits\nC: south, 11 steps, 0 revisits\nReturn only the chosen letter.",
+        "letter": "A"
+      },
+      {
+        "prompt": "Choose one route for a delivery robot on a 9x9 grid. Coordinates are x,y from top left.\nStart 7,6. Target 1,4.\nPrefer fewer steps and fewer previously visited cells. Avoid loops.\nA: east, 10 steps, 4 revisits\nB: south, 12 steps, 6 revisits\nReturn only the chosen letter.",
+        "letter": "A"
+      },
+      {
+        "prompt": "Choose one route for a delivery robot on a 9x9 grid. Coordinates are x,y from top left.\nStart 3,4. Target 1,4.\nPrefer fewer steps and fewer previously visited cells. Avoid loops.\nA: east, 10 steps, 2 revisits\nB: south, 4 steps, 0 revisits\nReturn only the chosen letter.",
+        "letter": "A"
+      },
+      {
+        "prompt": "Choose one route for a delivery robot on a 9x9 grid. Coordinates are x,y from top left.\nStart 4,6. Target 1,4.\nPrefer fewer steps and fewer previously visited cells. Avoid loops.\nA: east, 9 steps, 5 revisits\nB: south, 7 steps, 0 revisits\nReturn only the chosen letter.",
+        "letter": "A"
+      }
+    ],
+    "4": [
+      {
+        "prompt": "Choose one route for a delivery robot on a 9x9 grid. Coordinates are x,y from top left.\nStart 0,0. Target 7,7.\nPrefer fewer steps and fewer previously visited cells. Avoid loops.\nA: east, 14 steps, 0 revisits\nB: south, 14 steps, 0 revisits\nReturn only the chosen letter.",
+        "letter": "A"
+      },
+      {
+        "prompt": "Choose one route for a delivery robot on a 9x9 grid. Coordinates are x,y from top left.\nStart 4,0. Target 7,7.\nPrefer fewer steps and fewer previously visited cells. Avoid loops.\nA: south, 10 steps, 0 revisits\nB: west, 12 steps, 1 revisits\nReturn only the chosen letter.",
+        "letter": "A"
+      },
+      {
+        "prompt": "Choose one route for a delivery robot on a 9x9 grid. Coordinates are x,y from top left.\nStart 4,1. Target 7,7.\nPrefer fewer steps and fewer previously visited cells. Avoid loops.\nA: north, 13 steps, 2 revisits\nB: south, 9 steps, 0 revisits\nC: west, 11 steps, 0 revisits\nReturn only the chosen letter.",
+        "letter": "A"
+      },
+      {
+        "prompt": "Choose one route for a delivery robot on a 9x9 grid. Coordinates are x,y from top left.\nStart 7,2. Target 7,7.\nPrefer fewer steps and fewer previously visited cells. Avoid loops.\nA: east, 7 steps, 0 revisits\nB: west, 9 steps, 2 revisits\nReturn only the chosen letter.",
+        "letter": "A"
+      },
+      {
+        "prompt": "Choose one route for a delivery robot on a 9x9 grid. Coordinates are x,y from top left.\nStart 7,7. Target 1,4.\nPrefer fewer steps and fewer previously visited cells. Avoid loops.\nA: east, 11 steps, 4 revisits\nB: south, 11 steps, 0 revisits\nC: west, 9 steps, 0 revisits\nReturn only the chosen letter.",
+        "letter": "A"
+      },
+      {
+        "prompt": "Choose one route for a delivery robot on a 9x9 grid. Coordinates are x,y from top left.\nStart 7,4. Target 1,4.\nPrefer fewer steps and fewer previously visited cells. Avoid loops.\nA: east, 10 steps, 2 revisits\nB: south, 8 steps, 0 revisits\nReturn only the chosen letter.",
+        "letter": "A"
+      },
+      {
+        "prompt": "Choose one route for a delivery robot on a 9x9 grid. Coordinates are x,y from top left.\nStart 7,5. Target 1,4.\nPrefer fewer steps and fewer previously visited cells. Avoid loops.\nA: north, 13 steps, 7 revisits\nB: east, 13 steps, 7 revisits\nReturn only the chosen letter.",
+        "letter": "A"
+      },
+      {
+        "prompt": "Choose one route for a delivery robot on a 9x9 grid. Coordinates are x,y from top left.\nStart 4,4. Target 1,4.\nPrefer fewer steps and fewer previously visited cells. Avoid loops.\nA: north, 5 steps, 0 revisits\nB: east, 7 steps, 2 revisits\nC: south, 5 steps, 0 revisits\nReturn only the chosen letter.",
+        "letter": "A"
+      }
+    ],
+    "5": [
+      {
+        "prompt": "Choose one route for a delivery robot on a 9x9 grid. Coordinates are x,y from top left.\nStart 0,0. Target 7,7.\nPrefer fewer steps and fewer previously visited cells. Avoid loops.\nA: east, 14 steps, 0 revisits\nB: south, 14 steps, 0 revisits\nReturn only the chosen letter.",
+        "letter": "A"
+      },
+      {
+        "prompt": "Choose one route for a delivery robot on a 9x9 grid. Coordinates are x,y from top left.\nStart 4,0. Target 7,7.\nPrefer fewer steps and fewer previously visited cells. Avoid loops.\nA: south, 10 steps, 0 revisits\nB: west, 14 steps, 2 revisits\nReturn only the chosen letter.",
+        "letter": "A"
+      },
+      {
+        "prompt": "Choose one route for a delivery robot on a 9x9 grid. Coordinates are x,y from top left.\nStart 7,7. Target 1,4.\nPrefer fewer steps and fewer previously visited cells. Avoid loops.\nA: north, 9 steps, 3 revisits\nB: east, 11 steps, 1 revisits\nC: south, 11 steps, 0 revisits\nReturn only the chosen letter.",
+        "letter": "A"
+      }
+    ],
+    "6": [
+      {
+        "prompt": "Choose one route for a delivery robot on a 9x9 grid. Coordinates are x,y from top left.\nStart 0,0. Target 7,7.\nPrefer fewer steps and fewer previously visited cells. Avoid loops.\nA: east, 14 steps, 0 revisits\nB: south, 14 steps, 0 revisits\nReturn only the chosen letter.",
+        "letter": "A"
+      },
+      {
+        "prompt": "Choose one route for a delivery robot on a 9x9 grid. Coordinates are x,y from top left.\nStart 4,0. Target 7,7.\nPrefer fewer steps and fewer previously visited cells. Avoid loops.\nA: south, 10 steps, 0 revisits\nB: west, 12 steps, 1 revisits\nReturn only the chosen letter.",
+        "letter": "A"
+      },
+      {
+        "prompt": "Choose one route for a delivery robot on a 9x9 grid. Coordinates are x,y from top left.\nStart 5,1. Target 7,7.\nPrefer fewer steps and fewer previously visited cells. Avoid loops.\nA: south, 8 steps, 0 revisits\nB: west, 10 steps, 1 revisits\nReturn only the chosen letter.",
+        "letter": "A"
+      },
+      {
+        "prompt": "Choose one route for a delivery robot on a 9x9 grid. Coordinates are x,y from top left.\nStart 7,4. Target 7,7.\nPrefer fewer steps and fewer previously visited cells. Avoid loops.\nA: north, 7 steps, 1 revisits\nB: east, 5 steps, 0 revisits\nC: west, 5 steps, 0 revisits\nReturn only the chosen letter.",
+        "letter": "A"
+      },
+      {
+        "prompt": "Choose one route for a delivery robot on a 9x9 grid. Coordinates are x,y from top left.\nStart 7,7. Target 1,4.\nPrefer fewer steps and fewer previously visited cells. Avoid loops.\nA: north, 9 steps, 0 revisits\nB: east, 11 steps, 5 revisits\nC: south, 11 steps, 0 revisits\nD: west, 9 steps, 0 revisits\nReturn only the chosen letter.",
+        "letter": "A"
+      },
+      {
+        "prompt": "Choose one route for a delivery robot on a 9x9 grid. Coordinates are x,y from top left.\nStart 6,6. Target 1,4.\nPrefer fewer steps and fewer previously visited cells. Avoid loops.\nA: east, 11 steps, 5 revisits\nB: south, 9 steps, 0 revisits\nC: west, 7 steps, 0 revisits\nReturn only the chosen letter.",
+        "letter": "A"
+      }
+    ],
+    "7": [
+      {
+        "prompt": "Choose one route for a delivery robot on a 9x9 grid. Coordinates are x,y from top left.\nStart 0,0. Target 7,7.\nPrefer fewer steps and fewer previously visited cells. Avoid loops.\nA: east, 14 steps, 0 revisits\nB: south, 14 steps, 0 revisits\nReturn only the chosen letter.",
+        "letter": "A"
+      },
+      {
+        "prompt": "Choose one route for a delivery robot on a 9x9 grid. Coordinates are x,y from top left.\nStart 4,0. Target 7,7.\nPrefer fewer steps and fewer previously visited cells. Avoid loops.\nA: south, 10 steps, 0 revisits\nB: west, 12 steps, 1 revisits\nReturn only the chosen letter.",
+        "letter": "A"
+      },
+      {
+        "prompt": "Choose one route for a delivery robot on a 9x9 grid. Coordinates are x,y from top left.\nStart 4,1. Target 7,7.\nPrefer fewer steps and fewer previously visited cells. Avoid loops.\nA: north, 13 steps, 2 revisits\nB: south, 9 steps, 0 revisits\nC: west, 11 steps, 0 revisits\nReturn only the chosen letter.",
+        "letter": "A"
+      },
+      {
+        "prompt": "Choose one route for a delivery robot on a 9x9 grid. Coordinates are x,y from top left.\nStart 7,3. Target 7,7.\nPrefer fewer steps and fewer previously visited cells. Avoid loops.\nA: north, 8 steps, 1 revisits\nB: east, 6 steps, 0 revisits\nC: west, 6 steps, 0 revisits\nReturn only the chosen letter.",
+        "letter": "A"
+      },
+      {
+        "prompt": "Choose one route for a delivery robot on a 9x9 grid. Coordinates are x,y from top left.\nStart 7,7. Target 1,4.\nPrefer fewer steps and fewer previously visited cells. Avoid loops.\nA: north, 9 steps, 0 revisits\nB: east, 11 steps, 3 revisits\nC: south, 11 steps, 0 revisits\nD: west, 9 steps, 0 revisits\nReturn only the chosen letter.",
+        "letter": "A"
+      },
+      {
+        "prompt": "Choose one route for a delivery robot on a 9x9 grid. Coordinates are x,y from top left.\nStart 7,5. Target 1,4.\nPrefer fewer steps and fewer previously visited cells. Avoid loops.\nA: east, 11 steps, 4 revisits\nB: south, 9 steps, 1 revisits\nReturn only the chosen letter.",
+        "letter": "A"
+      },
+      {
+        "prompt": "Choose one route for a delivery robot on a 9x9 grid. Coordinates are x,y from top left.\nStart 4,4. Target 1,4.\nPrefer fewer steps and fewer previously visited cells. Avoid loops.\nA: north, 5 steps, 0 revisits\nB: east, 7 steps, 1 revisits\nC: south, 5 steps, 0 revisits\nReturn only the chosen letter.",
+        "letter": "A"
+      }
+    ]
+  }
+}

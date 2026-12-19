@@ -42,12 +42,12 @@ function sense(a,walls,capacity) {
   const visible = local.filter(i=>walls.includes(i))
   if (a.type==='reactive') a.memory = visible
   if (a.type==='fixed') a.memory = [...new Set([...before,...visible])]
-  if (a.type==='adaptive') {
+  if (a.type==='adaptive' || a.type==='llm') {
     // Re-observing a free square invalidates an old obstacle immediately.
     a.memory = [...before.filter(i=>!local.includes(i)),...visible].slice(-capacity)
   }
   a.seen = local
-  a.plan = route(a.pos,a.goal,new Set(a.memory))
+  if (a.type!=='llm') a.plan = route(a.pos,a.goal,new Set(a.memory))
   return before.filter(i=>!a.memory.includes(i) && local.includes(i)).length
 }
 
@@ -56,7 +56,7 @@ export function create(config) {
   const walls = cells.filter(i=> i%9>0 && i%9<8 && i>8 && i<72 &&
     i!==pickup && i!==delivery && rand()<0.30)
   const state = {tick:0,walls,changes:[],edits:[],agents:config.types.map(agent),
-    events:[{time:0,text:'地图就绪，两台机器人从左上角出发。'}]}
+    events:[{time:0,text:'地图就绪，机器人从左上角出发。'}]}
   state.agents.forEach(a=>sense(a,walls,config.capacity))
   return state
 }
@@ -98,7 +98,32 @@ export function finished(s) {
   return s.tick>=limit || s.agents.every(a=>a.done)
 }
 
-export function advance(s,config) {
+function* selectRoute(a,note) {
+  if (a.plan.length>1 && !a.plan.some(i=>a.memory.includes(i))) return
+  const paths=[]
+  const choices=[]
+  for (const cell of adjacent[a.pos]) {
+    if (a.memory.includes(cell)) continue
+    const path=route(cell,a.goal,new Set([...a.memory,a.pos]))
+    if (!path.length) continue
+    paths.push([a.pos,...path])
+    const direction=({1:'east','-1':'west',9:'south','-9':'north'})[cell-a.pos]
+    choices.push({direction,steps:path.length,revisits:path.filter(i=>a.visited.includes(i)).length})
+  }
+  if (paths.length<2) {
+    a.plan=paths[0] || []
+    return
+  }
+  const query={pos:a.pos,goal:a.goal,choices}
+  const letter=yield query
+  const index='ABCD'.indexOf(letter)
+  if (!paths[index]) throw Error('无效的模型决策')
+  a.plan=paths[index]
+  a.decisions.push({step:a.steps,query,letter})
+  note('模型选择 '+letter+' · '+choices[index].direction+' · 预计 '+choices[index].steps+' 步')
+}
+
+function* tick(s,config) {
   if (finished(s)) return
   s.tick++
   changeTerrain(s,config)
@@ -122,6 +147,13 @@ export function advance(s,config) {
         note('成功送达')
       }
     } else {
+      if (a.type==='llm') {
+        a.decisions ??= []
+        while (!route(a.pos,a.goal,new Set(a.memory)).length && a.memory.some(i=>!a.seen.includes(i))) {
+          a.memory.shift()
+        }
+        yield* selectRoute(a,note)
+      }
       if (a.type==='adaptive' && !a.plan.length) {
         // Relax stale constraints, oldest first, preserving the current view.
         while (!a.plan.length && a.memory.some(i=>!a.seen.includes(i))) {
@@ -152,6 +184,18 @@ export function advance(s,config) {
     // Preserve the predicted next move so the next observation can correct it.
     if (!a.done && a.status==='已取件') sense(a,s.walls,config.capacity)
   }
+}
+
+export function advance(s,config) {
+  if (config.types.includes('llm')) throw Error('Use advanceWithModel for LLM comparisons')
+  tick(s,config).next()
+}
+
+// Callers own a disposable frame. Publish it only after all decisions succeed.
+export async function advanceWithModel(s,config,choose) {
+  const moves=tick(s,config)
+  let step=moves.next()
+  while (!step.done) step=moves.next(await choose(step.value))
 }
 
 export function trial(config) {

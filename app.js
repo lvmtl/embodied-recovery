@@ -1,15 +1,48 @@
-import {create,advance,finished,toggle,policies,trial,delivery,pickup,limit} from './simulation.js'
+import {create,advance,advanceWithModel,finished,toggle,policies,trial,delivery,pickup,limit} from './simulation.js'
 
 const $ = id => document.getElementById(id)
+import {requestChoice,promptFor} from './model.js'
+
 const types = Object.keys(policies)
+const labels = {...policies,llm:'LLM 选路'}
+const withModel = () => $('mode').value!=='classic'
+const replay = () => $('mode').value==='recorded'
+const settings = () => ({endpoint:$('endpoint').value.trim(),model:$('model').value.trim(),key:$('key').value.trim()})
+let recording, pending, batchRequest
+async function decision(query,seed,index,signal) {
+  if (replay()) {
+    if (!recording) {
+      const response=await fetch('./decisions.json',{signal})
+      if (!response.ok) throw Error('回放文件加载失败，请刷新后重试。')
+      recording=await response.json()
+    }
+    const entry=recording.episodes[seed]?.[index]
+    if (!entry || entry.prompt!==promptFor(query)) throw Error('回放与当前地图不匹配，请重置。')
+    return entry.letter
+  }
+  const connection=settings()
+  if (!connection.endpoint || !connection.model) throw Error('请先填写接口和模型名称。')
+  return requestChoice(query,connection,signal)
+}
+function errorText(error) {
+  if (error.name==='TimeoutError') return '模型请求超过 60 秒，请重试。'
+  if (error instanceof TypeError || error instanceof SyntaxError) return '无法读取模型响应，请检查接口地址、网络与跨域设置。'
+  return error.message
+}
+function modelStatus() {
+  if (!withModel()) return ''
+  const count=current().agents[3].decisions?.length || 0
+  const text=replay()?'DeepSeek R1 1.5B · 真实决策回放 · 固定种子 3–7，切换实时模式可改图':'实时推理 · '+($('model').value || '请设置模型')
+  return batch ? text : text+' · 已选路 '+count+' 次'
+}
 let frames=[], cursor=0, timer, batch=false, rows=[], config
 const current = () => frames[cursor]
-const options = types.map(type=>`<option value="${type}">${policies[type]}</option>`).join('')
+const options = types.map(type=>`<option value="${type}">${labels[type]}</option>`).join('')
 
 function buildCard(index) {
   const card=document.createElement('article')
   card.className='panel card'
-  const letter=index?'B':'A'
+  const letter='ABCD'[index]
   card.innerHTML=`<div class="cardhead"><strong>${letter}</strong>
     <select aria-label="${letter} 策略">${options}</select><small></small></div>
     <div class="board"><canvas width="900" height="900"></canvas></div>
@@ -25,7 +58,7 @@ function buildCard(index) {
   $('maps').append(card)
   return card
 }
-const cards=[buildCard(0),buildCard(1)]
+let cards=[buildCard(0),buildCard(1)]
 
 function draw(card,a,s) {
   card.querySelector('small').textContent=a.status
@@ -59,26 +92,44 @@ function draw(card,a,s) {
 
 function render() {
   const s=current()
+  $('modelInfo').textContent=pending?'正在等待模型选择路线，可暂停取消…':modelStatus()
+  const decisions=s.agents[3]?.decisions || []
+  const latest=decisions.at(-1)
+  if (latest) {
+    const summary=latest.query.choices.map((c,i)=>`${'ABCD'[i]} ${c.direction} · ${c.steps} 步 · 重访 ${c.revisits} 格`)
+    $('hint').textContent=`第 ${latest.step} 步选 ${latest.letter} ｜`+summary.join(' ｜ ')
+  } else if (withModel()) $('hint').textContent='到达岔路需要选路时，候选路线会显示在这里。'
   cards.forEach((card,i)=>draw(card,s.agents[i],s))
   $('seek').max=frames.length-1
   $('seek').value=cursor
   $('counter').textContent=cursor+' / '+limit
-  $('step').disabled=finished(s)
-  $('play').textContent=timer?'Ⅱ　暂停':finished(s)?'↻　重播':cursor?'▶　继续':'▶　开始'
+  $('step').disabled=finished(s) || !!pending
+  $('play').textContent=(timer || pending)?'Ⅱ　暂停':finished(s)?'↻　重播':cursor?'▶　继续':'▶　开始'
   $('events').innerHTML=s.events.map(e=>
     `<div><time>${String(e.time).padStart(3,'0')}</time>${e.text}</div>`).join('')
 }
 function pause() {
+  pending?.abort()
+  pending=null
   clearInterval(timer)
   timer=null
 }
 function reset() {
   pause()
-  $('seed').value=Math.min(999999,Math.max(0,Math.floor(Number($('seed').value))))
+  if (replay()) {
+    $('interval').value=5
+    $('slip').value=10
+    $('capacity').value=24
+  }
+  $('seed').value=Math.min(replay()?7:999999,Math.max(replay()?3:0,Math.floor(Number($('seed').value))))
   config={seed:+$('seed').value,interval:+$('interval').value,slip:+$('slip').value,
     capacity:+$('capacity').value,types:cards.map(card=>card.querySelector('select').value)}
   $('noise').value=config.slip+'%'
   $('cap').value=config.capacity+' 格'
+  if (withModel()) {
+    config.mode=$('mode').value
+    config.model=replay()?'deepseek-r1:1.5b':settings().model
+  }
   frames=[create(config)]
   cursor=0
   $('hint').textContent='点击任意地图增删障碍，两侧同步变化。拖动进度条可回放。'
@@ -86,6 +137,10 @@ function reset() {
   render()
 }
 function edit(i) {
+  if (replay()) {
+    $('hint').textContent='回放模式固定地图，切换实时 LLM 或经典算法后可以编辑。'
+    return
+  }
   pause()
   const s=current()
   if (finished(s)) $('hint').textContent='本轮已结束，回到之前的步骤或重置后再编辑。'
@@ -95,10 +150,28 @@ function edit(i) {
   } else $('hint').textContent='请避开起点、任务点和机器人，并保留至少一条通路。'
   render()
 }
-function step() {
+async function step() {
+  if (pending) return
   if (cursor===frames.length-1 && !finished(current())) {
     const next=structuredClone(current())
-    advance(next,config)
+    if (withModel()) {
+      const controller=new AbortController()
+      pending=controller
+      try {
+        await advanceWithModel(next,config,query=>{
+          render()
+          return decision(query,config.seed,next.agents[3].decisions.length,controller.signal)
+        })
+        if (controller.signal.aborted) return
+        pending=null
+      } catch(error) {
+        if (controller.signal.aborted) return
+        pause()
+        render()
+        $('modelInfo').textContent=errorText(error)
+        return
+      }
+    } else advance(next,config)
     frames.push(next)
   }
   cursor=Math.min(cursor+1,frames.length-1)
@@ -110,19 +183,56 @@ function play() {
   timer=setInterval(step,450/Number($('speed').value))
   render()
 }
-$('play').onclick=()=>{if (timer) {pause();render()} else play()}
+$('play').onclick=()=>{if (timer || pending) {pause();render()} else play()}
 $('step').onclick=()=>{pause();step()}
 $('reset').onclick=reset
 $('speed').onchange=()=>{if(timer){pause();play()}}
 $('seek').oninput=()=>{pause();cursor=+$('seek').value;render()}
-$('shuffle').onclick=()=>{$('seed').value=Math.floor(Math.random()*1000000);reset()}
+$('shuffle').onclick=()=>{$('seed').value=replay()?(config.seed===7?3:config.seed+1):Math.floor(Math.random()*1000000);reset()}
 for (const id of ['slip','capacity']) $(id).oninput=reset
 for (const id of ['seed','interval','count']) $(id).onchange=reset
 for (const id of ['plan','trail','memory']) $(id).onchange=render
 $('help').onclick=()=>{pause();render();$('guide').showModal()}
 $('close').onclick=()=>$('guide').close()
 
+function configure() {
+  const four=withModel()
+  const controls=document.querySelector('.controls')
+  if (four) $('arena').prepend(controls)
+  else document.querySelector('.legend').after(controls)
+  $('maps').replaceChildren()
+  $('maps').classList.toggle('four',four)
+  cards=(four?[0,1,2,3]:[0,1]).map(buildCard)
+  if (four) cards.forEach((card,i)=>{
+    const select=card.querySelector('select')
+    const type=Object.keys(labels)[i]
+    select.replaceChildren(new Option(labels[type],type))
+    select.disabled=true
+  })
+  $('demo').hidden=replay()
+  $('connection').hidden=$('mode').value!=='live'
+  for (const id of ['slip','interval','capacity']) $(id).disabled=replay()
+  $('seed').min=replay()?3:0
+  $('seed').max=replay()?7:999999
+  if (replay()) $('seed').value=3
+  const counts=replay()?[1,3,5]:four?[1,3,5,10]:[50,100,500]
+  $('count').replaceChildren(...counts.map(n=>new Option(n,n)))
+  $('count').value=replay()?5:four?1:100
+  reset()
+}
+$('mode').onchange=configure
+$('demo').onclick=()=>{$('mode').value='recorded';configure()}
+$('local').onclick=()=>{
+  $('endpoint').value='http://127.0.0.1:11434/api/generate'
+  $('model').value='deepseek-r1:1.5b'
+  $('key').value=''
+  reset()
+}
+for (const id of ['endpoint','key','model']) $(id).oninput=reset
+$('endpoint').oninput=()=>{$('key').value='';reset()}
+
 function switchMode(mode) {
+  if (batchRequest) clearResults()
   pause()
   batch=mode
   $('arena').hidden=$('layers').hidden=batch
@@ -138,45 +248,78 @@ $('batch').onclick=()=>switchMode(true)
 $('live').onclick=()=>switchMode(false)
 let job=0
 function clearResults() {
+  batchRequest?.abort()
+  batchRequest=null
+  $('stop').hidden=true
   job++
   rows=[]
   $('run').disabled=false
   $('chart').textContent='运行后显示各策略的送达率与平均动作次数。'
   $('export').disabled=batch
 }
+$('stop').onclick=clearResults
 $('run').onclick=async()=>{
   clearResults()
   const token=job
+  const controller=new AbortController()
+  batchRequest=controller
+  $('stop').hidden=false
   $('run').disabled=true
   const count=+$('count').value
   const data=[]
-  for(let i=0;i<count;i++) {
-    if (i%10===0) {
-      $('chart').textContent=`正在评测 ${i} / ${count}`
-      await new Promise(resolve=>setTimeout(resolve,0))
+  const groupTypes=withModel()?Object.keys(labels):types
+  try {
+    for(let i=0;i<count;i++) {
+      $('chart').textContent=`正在评测 ${i+1} / ${count}`
+      if (i%10===0) await new Promise(resolve=>setTimeout(resolve,0))
       if (token!==job) return
+      const seed=replay()?3+(config.seed-3+i)%5:config.seed+i
+      const episode={...config,seed,types:groupTypes}
+      if (!withModel()) {
+        data.push(...trial(episode))
+        continue
+      }
+      const state=create(episode)
+      while (!finished(state)) {
+        await advanceWithModel(state,episode,query=>{
+          $('chart').textContent=`第 ${i+1} / ${count} 轮 · 第 ${state.tick} 步 · 模型选路`
+          return decision(query,seed,state.agents[3].decisions.length,controller.signal)
+        })
+        if (token!==job) return
+      }
+      for (const a of state.agents) {
+        data.push({seed,type:a.type,done:a.done,steps:a.steps,replans:a.replans,
+          slips:a.slips,calls:a.decisions?.length || 0})
+      }
     }
-    data.push(...trial({...config,seed:config.seed+i,types}))
+  } catch(error) {
+    if (token!==job) return
+    clearResults()
+    $('chart').textContent=errorText(error)
+    return
   }
+  batchRequest=null
+  $('stop').hidden=true
   rows=data
   $('run').disabled=false
   $('export').disabled=false
   let bars='',table=''
-  for (const type of types) {
+  for (const type of groupTypes) {
     const group=rows.filter(row=>row.type===type)
     const rate=group.filter(row=>row.done).length/count*100
     const mean=key=>(group.reduce((sum,row)=>sum+row[key],0)/count).toFixed(2)
-    bars+=`<p>${policies[type]} · 送达率 <strong>${rate.toFixed(1)}%</strong></p>
-      <meter aria-label="${policies[type]}送达率" value="${rate}" max="100"></meter>`
-    table+=`<tr><td>${policies[type]}</td><td>${mean('steps')}</td><td>${mean('replans')}</td><td>${mean('slips')}</td></tr>`
+    bars+=`<p>${labels[type]} · 送达率 <strong>${rate.toFixed(1)}%</strong></p>
+      <meter aria-label="${labels[type]}送达率" value="${rate}" max="100"></meter>`
+    table+=`<tr><td>${labels[type]}</td><td>${mean('steps')}</td><td>${mean('replans')}</td><td>${mean('slips')}</td></tr>`
   }
   $('chart').innerHTML=bars+`<table><thead><tr><th>策略</th><th>平均步数</th><th>平均改道</th><th>平均打滑</th></tr></thead>
-    <tbody>${table}</tbody></table><p>种子 ${config.seed}–${config.seed+count-1} · 超时计 100 步，均值包含所有轮次。</p>`
+    <tbody>${table}</tbody></table><p>种子 ${replay()?[...new Set(rows.map(r=>r.seed))].join('、'):config.seed+'–'+(config.seed+count-1)} · 超时计 100 步，均值包含所有轮次。</p>`
 }
 $('export').onclick=()=>{
-  const csv=['seed,type,done,steps,replans,slips,interval,slip_percent,capacity',
-    ...rows.map(r=>[r.seed,r.type,r.done,r.steps,r.replans,r.slips,config.interval,config.slip,config.capacity].join(','))]
-  const content=batch?csv.join('\n'):JSON.stringify({version:'0.4.0',config,frames})
+  const csv=['seed,type,done,steps,replans,slips,interval,slip_percent,capacity,mode,model,decisions',
+    ...rows.map(r=>[r.seed,r.type,r.done,r.steps,r.replans,r.slips,config.interval,config.slip,config.capacity,
+      config.mode || 'classic',(config.model || '').replace(/[^a-zA-Z0-9_.:/-]/g,'_').replace(/^-/,'_'),r.calls || 0].join(','))]
+  const content=batch?csv.join('\n'):JSON.stringify({version:'0.5.0',config,frames})
   const link=document.createElement('a')
   link.href=URL.createObjectURL(new Blob([content],{type:batch?'text/csv':'application/json'}))
   link.download='recovery-'+config.seed+(batch?'.csv':'.json')

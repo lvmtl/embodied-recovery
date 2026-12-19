@@ -2,13 +2,21 @@
 
 [中文说明](README.zh-CN.md) · [Experiment data](results/example.json) · [Tests](https://github.com/lvmtl/embodied-recovery/actions)
 
-**[Open the interactive lab ↗](https://lvmtl.github.io/embodied-recovery/)** · v0.4 · Chinese interface · No install
+**[Open the interactive lab ↗](https://lvmtl.github.io/embodied-recovery/)** · v0.5 · Chinese interface · No install
 
 Compare two agents on the same map. Press **开始** to start or **单步** to advance one action. Click a cell to add or remove a wall. Drag the timeline to replay a decision. Editing an earlier frame replaces the subsequent trajectory. **批量评测** compares reactive, static-memory and adaptive-memory policies on 50, 100 or 500 shared maps. Export a trace as JSON or batch results as CSV.
 
 The adaptive policy removes disproven walls, limits memory by recency and relaxes stale constraints when stuck. All policies replan after each observation. A reroute counts a changed next move after a fresh observation. Batch runs exclude manual edits and include timeouts in mean steps. The browser uses its own seeded generator and shared per-tick slip draws. The Python results below use a separate static benchmark.
 
 Run the web app locally with `python3 -m http.server 8000` from the repository root and open [localhost:8000](http://localhost:8000). Test the browser engine with Node.js 22+ using `node --test simulation.test.mjs`.
+
+### Four-way LLM comparison
+
+**体验 DeepSeek 对比** loads actual route choices recorded with DeepSeek R1 1.5B via Ollama. Press **开始** to replay, or **批量评测 → 运行评测** to compare seeds 3–7. The five recorded runs used 31 model decisions. Replay checks every prompt against [the recording](decisions.json) and makes no inference requests. Regenerate it with `node record.mjs` and a local `deepseek-r1:1.5b` model. Outputs can vary by runtime.
+
+**四策略 · 实时 LLM** accepts a full HTTPS Chat Completions URL, model ID and optional temporary key. Use only a trusted endpoint supporting browser CORS. Requests go directly to it. Keys stay in page memory and are excluded from exports. Start with one episode, up to 100 choices, with possible additional charges for retries. For local DeepSeek, serve this repository at `http://127.0.0.1:8000` with `python3 -m http.server 8000 --bind 127.0.0.1`, run Ollama with the model installed, and click **本机 Ollama**. Browsers and local servers may block calls from public pages to localhost.
+
+The fourth agent combines adaptive obstacle memory with a model that chooses between BFS routes at dispatch, goal changes and invalidations. The model receives coordinates, directions, estimated steps and revisit counts. Forced moves require no call. Invalid replies stop the run. Automated tests use recordings and mock responses. The original three-policy benchmark is still available in classic mode.
 
 ## Python baseline
 

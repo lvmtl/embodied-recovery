@@ -43,3 +43,48 @@ test('dynamic trials are deterministic and never walk through walls',()=>{
     assert.deepEqual(state.agents.map(a=>a.steps),trial(options).map(a=>a.steps))
   }
 })
+
+import {readFileSync} from 'node:fs'
+import {advanceWithModel} from './simulation.js'
+import {promptFor,requestChoice} from './model.js'
+
+test('recorded model choices replay on the exact same robot observations',async()=>{
+  const recording=JSON.parse(readFileSync(new URL('decisions.json',import.meta.url)))
+  for (const seed of recording.seeds) {
+    const episode={...config,types:[...config.types,'llm'],interval:5,slip:10,seed}
+    const state=create(episode)
+    const decisions=recording.episodes[seed]
+    let i=0
+    while (!finished(state)) {
+      await advanceWithModel(state,episode,query=>{
+        assert.equal(promptFor(query),decisions[i].prompt)
+        return decisions[i++].letter
+      })
+      assert.ok(state.agents.every(a=>!state.walls.includes(a.pos)))
+    }
+    assert.equal(i,decisions.length)
+    assert.equal(state.agents[3].decisions.length,i)
+  }
+})
+
+test('choice changes the first move and errors do not trigger a substitute policy',async()=>{
+  const options={...config,types:['llm']}
+  const a=create(options),b=create(options)
+  await advanceWithModel(a,options,()=> 'A')
+  await advanceWithModel(b,options,()=> 'B')
+  assert.notEqual(a.agents[0].pos,b.agents[0].pos)
+  await assert.rejects(advanceWithModel(create(options),options,()=> 'D'))
+})
+
+test('chat completions accepts a single valid option and rejects malformed feedback',async t=>{
+  const query={pos:0,goal:70,choices:[{direction:'east',steps:14,revisits:0},{direction:'south',steps:14,revisits:0}]}
+  const settings={endpoint:'https://example.invalid/v1/chat/completions',model:'test'}
+  let content='A'
+  t.mock.method(globalThis,'fetch',async()=>Response.json({choices:[{message:{content}}]}))
+  const signal=new AbortController().signal
+  assert.equal(await requestChoice(query,settings,signal),'A')
+  content='C'
+  await assert.rejects(requestChoice(query,settings,signal))
+  content='A or B'
+  await assert.rejects(requestChoice(query,settings,signal))
+})
