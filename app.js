@@ -39,14 +39,62 @@ let frames=[], cursor=0, timer, batch=false, rows=[], config
 const current = () => frames[cursor]
 const options = types.map(type=>`<option value="${type}">${labels[type]}</option>`).join('')
 
+const startCamera={yaw:0.36,tilt:0.94,zoom:1,follow:false}
+const camera={...startCamera}
+let factory,spatial=false
+function adjust(change) {
+  Object.assign(camera,change)
+  $('follow').setAttribute('aria-pressed',String(camera.follow))
+  for(const card of cards) card.scene?.camera()
+}
+function viewControls() {
+  $('views').hidden=batch
+  $('cameraBar').hidden=batch || !spatial
+  $('space').setAttribute('aria-pressed',String(spatial))
+  $('flat').setAttribute('aria-pressed',String(!spatial))
+  $('maps').classList.toggle('spatial',spatial)
+}
+function showView(enabled) {
+  spatial=enabled
+  if (enabled) {
+    try {
+      for (const card of cards) {
+        card.scene ??= factory(card.querySelector('.scene'),edit,adjust)
+      }
+      $('graphics').textContent=''
+    } catch {
+      spatial=false
+      $('graphics').textContent='当前浏览器无法启动 WebGL，已切换至 2D 地图。'
+    }
+  }
+  viewControls()
+  render()
+}
+$('space').onclick=()=>showView(true)
+let prefer3D=true
+$('flat').onclick=()=>{prefer3D=false;showView(false)}
+$('homeView').onclick=()=>adjust(startCamera)
+$('follow').onclick=()=>adjust({follow:!camera.follow,zoom:1})
+$('leftView').onclick=()=>adjust({yaw:camera.yaw-Math.PI/4})
+$('rightView').onclick=()=>adjust({yaw:camera.yaw+Math.PI/4})
+$('inView').onclick=()=>adjust({zoom:Math.min(2.5,camera.zoom*1.2)})
+$('outView').onclick=()=>adjust({zoom:Math.max(0.65,camera.zoom/1.2)})
+
 function buildCard(index) {
   const card=document.createElement('article')
   card.className='panel card'
   const letter='ABCD'[index]
   card.innerHTML=`<div class="cardhead"><strong>${letter}</strong>
     <select aria-label="${letter} 策略">${options}</select><small></small></div>
+    <canvas class="scene" aria-label="${letter} 三维仓库"></canvas>
     <div class="board"><canvas width="900" height="900"></canvas></div>
     <div class="stats"></div>`
+  card.querySelector('.scene').onwebglcontextlost=event=>{
+    if (!card.isConnected || !spatial) return
+    event.preventDefault()
+    showView(false)
+    $('graphics').textContent='三维绘图已中断，已切换至 2D，刷新可重新加载三维场景。'
+  }
   card.querySelector('select').value=index?'adaptive':'reactive'
   card.querySelector('select').onchange=reset
   for(let i=0;i<81;i++) {
@@ -60,11 +108,16 @@ function buildCard(index) {
 }
 let cards=[buildCard(0),buildCard(1)]
 
-function draw(card,a,s) {
+function draw(card,a,s,duration) {
   card.querySelector('small').textContent=a.status
   const metrics=[['步数',a.steps],['已知墙',a.memory.length],['改道',a.replans],['打滑',a.slips]]
   card.querySelector('.stats').innerHTML=metrics.map(([name,n])=>
     `<span><strong>${n}</strong>${name}</span>`).join('')
+  if (spatial) {
+    card.scene.update(a,s,{camera,color:getComputedStyle(card.querySelector('strong')).backgroundColor,
+      plan:$('plan').checked,trail:$('trail').checked,memory:$('memory').checked},duration)
+    return
+  }
   card.querySelectorAll('.tile').forEach((tile,i)=>{
     const kind=s.walls.includes(i)?(s.changes.includes(i)?'dynamic':'wall'):
       i===pickup?'parcel':i===delivery?'flag':''
@@ -74,7 +127,7 @@ function draw(card,a,s) {
     const title={dynamic:'新增障碍',wall:'障碍',parcel:'取件点',flag:'送达点','':'空地'}[kind]
     tile.setAttribute('aria-label',`第 ${1+Math.floor(i/9)} 行第 ${i%9+1} 列，${title}${a.pos===i?'，机器人':''}`)
   })
-  const ctx=card.querySelector('canvas').getContext('2d')
+  const ctx=card.querySelector('.board canvas').getContext('2d')
   ctx.clearRect(0,0,900,900)
   ctx.strokeStyle=getComputedStyle(card.querySelector('strong')).backgroundColor
   ctx.lineJoin=ctx.lineCap='round'
@@ -90,7 +143,7 @@ function draw(card,a,s) {
   if ($('plan').checked) line(a.plan,true)
 }
 
-function render() {
+function render(animate=false) {
   const s=current()
   $('modelInfo').textContent=pending?'正在等待模型选择路线，可暂停取消…':modelStatus()
   const decisions=s.agents[3]?.decisions || []
@@ -99,7 +152,8 @@ function render() {
     const summary=latest.query.choices.map((c,i)=>`${'ABCD'[i]} ${c.direction} · ${c.steps} 步 · 重访 ${c.revisits} 格`)
     $('hint').textContent=`第 ${latest.step} 步选 ${latest.letter} ｜`+summary.join(' ｜ ')
   } else if (withModel()) $('hint').textContent='到达岔路需要选路时，候选路线会显示在这里。'
-  cards.forEach((card,i)=>draw(card,s.agents[i],s))
+  const duration=animate===true && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 320/Number($('speed').value) : 0
+  if (!batch) cards.forEach((card,i)=>draw(card,s.agents[i],s,duration))
   $('seek').max=frames.length-1
   $('seek').value=cursor
   $('counter').textContent=cursor+' / '+limit
@@ -176,7 +230,7 @@ async function step() {
   }
   cursor=Math.min(cursor+1,frames.length-1)
   if (finished(current())) pause()
-  render()
+  render(true)
 }
 function play() {
   if (finished(current())) cursor=0
@@ -200,6 +254,7 @@ function configure() {
   const controls=document.querySelector('.controls')
   if (four) $('arena').prepend(controls)
   else document.querySelector('.legend').after(controls)
+  for(const card of cards) card.scene?.dispose()
   $('maps').replaceChildren()
   $('maps').classList.toggle('four',four)
   cards=(four?[0,1,2,3]:[0,1]).map(buildCard)
@@ -218,7 +273,10 @@ function configure() {
   const counts=replay()?[1,3,5]:four?[1,3,5,10]:[50,100,500]
   $('count').replaceChildren(...counts.map(n=>new Option(n,n)))
   $('count').value=replay()?5:four?1:100
+  const requested=spatial
+  spatial=false
   reset()
+  if (requested) showView(true)
 }
 $('mode').onchange=configure
 $('demo').onclick=()=>{$('mode').value='recorded';configure()}
@@ -235,11 +293,12 @@ function switchMode(mode) {
   if (batchRequest) clearResults()
   pause()
   batch=mode
+  viewControls()
   $('arena').hidden=$('layers').hidden=batch
   $('results').hidden=!batch
   $('batch').classList.toggle('active',batch)
   $('live').classList.toggle('active',!batch)
-  $('title').textContent=batch?'批量评测':'动态避障实验'
+  $('title').textContent=batch?'批量评测':'机器人仓库实验'
   $('export').textContent=batch?'↓　导出结果 CSV':'↓　导出轨迹 JSON'
   $('export').disabled=batch && !rows.length
   render()
@@ -319,11 +378,24 @@ $('export').onclick=()=>{
   const csv=['seed,type,done,steps,replans,slips,interval,slip_percent,capacity,mode,model,decisions',
     ...rows.map(r=>[r.seed,r.type,r.done,r.steps,r.replans,r.slips,config.interval,config.slip,config.capacity,
       config.mode || 'classic',(config.model || '').replace(/[^a-zA-Z0-9_.:/-]/g,'_').replace(/^-/,'_'),r.calls || 0].join(','))]
-  const content=batch?csv.join('\n'):JSON.stringify({version:'0.5.0',config,frames})
+  const content=batch?csv.join('\n'):JSON.stringify({version:'0.6.0',config,frames})
   const link=document.createElement('a')
   link.href=URL.createObjectURL(new Blob([content],{type:batch?'text/csv':'application/json'}))
   link.download='recovery-'+config.seed+(batch?'.csv':'.json')
   link.click()
   setTimeout(()=>URL.revokeObjectURL(link.href),1000)
 }
-reset()
+if (new URLSearchParams(location.search).get('compare')==='4') {
+  $('mode').value='recorded'
+  configure()
+} else reset()
+viewControls()
+$('space').disabled=true
+try {
+  factory=(await import('./warehouse.js')).warehouse
+  $('space').disabled=false
+  showView(prefer3D)
+} catch {
+  $('graphics').textContent='三维模块加载失败，当前可使用 2D 地图。'
+  showView(false)
+}

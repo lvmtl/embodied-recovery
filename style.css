@@ -104,3 +104,18 @@ td:first-child,th:first-child{text-align:left}
 
 .controls + .maps{margin-top:14px}
 #modelInfo{overflow-wrap:anywhere}
+#views{margin-left:auto;display:flex;gap:5px}
+#views[hidden],#cameraBar[hidden],.scene,.spatial .board{display:none}
+#cameraBar{flex-wrap:wrap;margin-top:12px;padding-top:11px;border-top:1px solid var(--line);gap:6px}
+#cameraBar button{padding:6px 11px;font-size:13px}
+#cameraBar small{margin-left:auto;color:var(--sub)}
+button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+.spatial .scene{display:block;width:100%;height:auto;aspect-ratio:1.23;touch-action:none;background:radial-gradient(#f5f8f6,#dde7e3);border-radius:10px;cursor:grab}
+.spatial .scene:active{cursor:grabbing}
+.spatial.four .scene{aspect-ratio:1.5}
+@media(max-width:670px){
+  #views{margin:0}
+  #cameraBar small{margin:0}
+  .spatial .scene,.spatial.four .scene{aspect-ratio:1}
+  .compare button{font-size:12px;padding:8px}
+}

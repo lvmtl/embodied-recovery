@@ -1,5 +1,7 @@
 // A tick represents one action. Both agents observe the same terrain before moving.
-export const size = 9, limit = 100, pickup = 70, delivery = 37
+import {size,initialPose,drive,scan} from './robot.js'
+export {size}
+export const limit = 100, pickup = 70, delivery = 37
 export const policies = {reactive:'反应式', fixed:'静态记忆', adaptive:'自适应记忆'}
 const cells = Array.from({length:size*size}, (_,i)=>i)
 const adjacent = cells.map(i => [i-size,i+1,i+size,i-1].filter(j =>
@@ -31,7 +33,7 @@ export function route(start, goal, walls) {
 }
 
 function agent(type) {
-  return {type,pos:0,goal:pickup,visited:[0],memory:[],steps:0,slips:0,
+  return {type,pose:initialPose(),pos:0,goal:pickup,visited:[0],memory:[],steps:0,slips:0,
     replans:0,done:false,status:'前往取件',plan:[],seen:[]}
 }
 
@@ -39,7 +41,8 @@ function sense(a,walls,capacity) {
   if (a.done) return
   const local = adjacent[a.pos]
   const before = a.memory
-  const visible = local.filter(i=>walls.includes(i))
+  const hits=scan(a.pose,walls)
+  const visible=local.filter(i=>hits.includes(i))
   if (a.type==='reactive') a.memory = visible
   if (a.type==='fixed') a.memory = [...new Set([...before,...visible])]
   if (a.type==='adaptive' || a.type==='llm') {
@@ -175,6 +178,9 @@ function* tick(s,config) {
         a.status='打滑重试'
         note('移动失败，保留位置并重试')
       } else {
+        const pose=drive(a.pose,next,s.walls)
+        if (!pose) throw Error('底盘碰撞或目标不可达')
+        a.pose=pose
         a.pos=next
         a.visited.push(next)
         a.plan.shift()

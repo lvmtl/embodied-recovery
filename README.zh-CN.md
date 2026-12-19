@@ -2,7 +2,13 @@
 
 [English](README.md) · [逐轮实验数据](results/example.json) · [自动化测试](https://github.com/lvmtl/embodied-recovery/actions)
 
-**[在线体验动态避障实验 ↗](https://lvmtl.github.io/embodied-recovery/)** · v0.5 · 免安装
+**[在线体验动态避障实验 ↗](https://lvmtl.github.io/embodied-recovery/)** · v0.6 · 免安装
+
+### [直接打开四策略三维对照](https://lvmtl.github.io/embodied-recovery/?compare=4)
+
+点击「开始」，拖动场景旋转视角，点「跟随机器人」近看取送件，点「全景」复位。四台机器人在各自独立的 9 × 9 米同布局仓库中运行。切换「2D 地图」会保留进度。经典与实时模式下可以点地面或箱体增删障碍。
+
+[差速轮底盘](robot.js)先原地转向，再前进一米。仿真器检查移动途中车体与箱体是否碰撞，在传感器高度探测四个相邻方向。JSON 每帧包含三维位置、航向和左右轮转角，角度单位为弧度。该模型假设平地、理想转向与离散打滑，未模拟接触力和悬挂。网页随附 [Three.js r160](THREE-LICENSE.txt)，不支持 WebGL 时自动切换到二维地图。
 
 点「开始」或「单步」，在虚线前方添加障碍，看机器人何时改道。再次点击可移除障碍。拖动时间轴回放，在历史步骤改图会替换后续轨迹。可将完整轨迹导出为 JSON。
 

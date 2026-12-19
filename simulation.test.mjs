@@ -13,7 +13,10 @@ test('new obstacle changes path and removing it invalidates adaptive memory',()=
     assert.equal(a.replans,1)
   }
   assert.equal(toggle(state,1),true)
-  for (const a of state.agents) a.pos=0
+  for (const a of state.agents) {
+    a.pos=0
+    a.pose=initialPose()
+  }
   advance(state,config)
   assert.ok(state.agents[1].memory.includes(1))
   assert.ok(!state.agents[2].memory.includes(1))
@@ -87,4 +90,29 @@ test('chat completions accepts a single valid option and rejects malformed feedb
   await assert.rejects(requestChoice(query,settings,signal))
   content='A or B'
   await assert.rejects(requestChoice(query,settings,signal))
+})
+
+import {center,drive,initialPose,interpolate,scan} from './robot.js'
+
+test('range sensors, collision rejection and turn-in-place wheel kinematics',()=>{
+  const start=initialPose()
+  assert.deepEqual(scan(start,[1,9,10,2]),[1,9])
+  assert.equal(drive(start,9,[9]),null)
+  assert.equal(drive(start,10,[]),null)
+  const end=drive(start,9,[1])
+  const halfway=interpolate(start,end,0.2)
+  assert.equal(halfway.z,start.z)
+  assert.equal(halfway.left,-halfway.right)
+  assert.deepEqual(interpolate(start,end,1),end)
+  assert.equal(end.z,-3)
+})
+
+test('all policies reach the same cell centres as their chassis on every tick',()=>{
+  const state=create(config)
+  while (!finished(state)) {
+    advance(state,config)
+    for (const a of state.agents) {
+      assert.deepEqual({x:a.pose.x,z:a.pose.z},center(a.pos))
+    }
+  }
 })

@@ -15,12 +15,20 @@
   <a href="https://github.com/lvmtl/embodied-recovery" target="_blank" rel="noopener">GitHub ↗</a>
 </div></header>
 <main class="wrap">
-<div class="heading"><div><div class="eyebrow">GRIDWORLD &nbsp; / &nbsp; V0.5</div><h1 id="title">动态避障实验</h1></div>
+<div class="heading"><div><div class="eyebrow">WAREHOUSE &nbsp; / &nbsp; V0.6</div><h1 id="title">机器人仓库实验</h1></div>
 <button id="export">↓ &nbsp;导出轨迹 JSON</button></div>
 <section class="panel compare">
  <div class="row"><label for="mode">对比模式</label>
  <select id="mode"><option value="classic">经典算法</option><option value="recorded">四策略 · DeepSeek 回放</option><option value="live">四策略 · 实时 LLM</option></select>
- <button id="demo">体验 DeepSeek 对比</button></div>
+ <button id="demo">体验 DeepSeek 对比</button>
+ <div id="views"><button id="space" aria-pressed="true">3D 仓库</button><button id="flat" aria-pressed="false">2D 地图</button></div></div>
+ <div id="cameraBar" class="row">
+  <button id="homeView">全景</button><button id="follow" aria-pressed="false">跟随机器人</button>
+  <button id="leftView" aria-label="向左旋转">↶</button><button id="rightView" aria-label="向右旋转">↷</button>
+  <button id="outView" aria-label="缩小">−</button><button id="inView" aria-label="放大">＋</button>
+  <small>拖动旋转视角 · 点击地面或箱体编辑障碍</small>
+ </div>
+ <div id="graphics" role="status"></div>
  <div id="connection" hidden>
    <label>完整接口地址<input id="endpoint" type="url" placeholder="https://…/v1/chat/completions" autocomplete="off"></label>
    <label>模型名称<input id="model" placeholder="模型 ID" autocomplete="off"></label>
@@ -68,6 +76,7 @@
 </main>
 <dialog id="guide"><button id="close" aria-label="关闭">×</button>
 <h2>怎样看懂一次纠错？</h2>
+<p>3D 仓库使用差速轮运动学和碰撞检测。每格 1 米，机器人先原地转向再前进；取件后包裹随车移动。视角联动，可点击「全景」复位。切换 2D / 3D 可保留当前进度。四策略回放使用固定地图。</p>
 <p>机器人从左上角出发，先取黄色包裹，再送到蓝旗。它知道目标位置，只能看见上下左右四格。你看到的是整张地图。</p>
 <p>点击「单步」，在虚线前方加一堵墙。机器人靠近后会检查下一步，在发现原路线受阻时尝试绕行。地图下方会记录路线变化。橙色障碍可以被移除，带白点的格子表示上次决策使用的障碍记忆，可能已经过期。</p>
 <p>反应式只使用当前观测。静态记忆一直保留发现的墙。自适应记忆会移除重新看见的空地记录，容量满时淘汰最久未见的墙，找不到路时逐步撤销旧记录。三者均使用广度优先搜索。</p>
