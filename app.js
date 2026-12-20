@@ -478,7 +478,7 @@ $('export').onclick=()=>{
   const csv=['seed,type,done,steps,replans,slips,interval,slip_percent,capacity,mode,model,decisions,mu,speed_mps,drive_seconds,impact_legs,peak_N,impulse_Ns,speed_cuts,speed_recoveries,fault_kind,fault_start,repair_mode,faults,restored,cleared,stopped,checks,diagnoses',
     ...rows.map(r=>[r.seed,r.type,r.done,r.steps,r.replans,r.slips,config.interval,config.slip,config.capacity,
       config.mode || 'classic',(config.model || '').replace(/[^a-zA-Z0-9_.:/-]/g,'_').replace(/^-/,'_'),r.calls || 0,config.physics.mu,config.physics.speed,r.driveTime,r.impacts,r.peakForce,r.totalImpulse,r.cuts,r.recoveries,config.fault.kind,config.fault.start,config.fault.mode,r.faults,r.restored,r.cleared,r.stopped,r.checks,r.diagnoses].join(','))]
-  const content=batch?csv.join('\n'):JSON.stringify({version:'0.9.0',config,frames})
+  const content=batch?csv.join('\n'):JSON.stringify({version:'1.0.0',config,frames})
   const link=document.createElement('a')
   link.href=URL.createObjectURL(new Blob([content],{type:batch?'text/csv':'application/json'}))
   link.download='recovery-'+config.seed+(batch?'.csv':'.json')

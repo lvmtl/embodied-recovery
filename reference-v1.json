@@ -1,0 +1,515 @@
+[
+  {
+    "version": "1.0.0",
+    "config": {
+      "seed": 42,
+      "count": 10000,
+      "profile": "standard",
+      "deadline": 45
+    },
+    "stats": [
+      {
+        "arm": "full",
+        "n": 10000,
+        "onTime": 0.4697,
+        "ci": [
+          0.4599316973705769,
+          0.47949157293068606
+        ],
+        "contrast": null,
+        "delivered": 0.8589,
+        "safe": 0.4697,
+        "stop": 0.1391,
+        "meanChecks": 6.0857,
+        "falseActions": 0,
+        "repairs": 11114
+      },
+      {
+        "arm": "instant",
+        "n": 10000,
+        "onTime": 0.5139,
+        "ci": [
+          0.5041005096346992,
+          0.523688815210596
+        ],
+        "contrast": {
+          "wins": 34,
+          "losses": 476,
+          "delta": -0.0442,
+          "ci": [
+            -0.0502823917017141,
+            -0.038073219444829165
+          ]
+        },
+        "delivered": 0.8589,
+        "safe": 0.5139,
+        "stop": 0.1391,
+        "meanChecks": 4.7599,
+        "falseActions": 2909,
+        "repairs": 13258
+      },
+      {
+        "arm": "range",
+        "n": 10000,
+        "onTime": 0.3972,
+        "ci": [
+          0.3876507776441339,
+          0.4068281724208771
+        ],
+        "contrast": {
+          "wins": 768,
+          "losses": 43,
+          "delta": 0.0725,
+          "ci": [
+            0.06500581013081402,
+            0.07992138009824448
+          ]
+        },
+        "delivered": 0.725,
+        "safe": 0.3972,
+        "stop": 0.2733,
+        "meanChecks": 6.633,
+        "falseActions": 0,
+        "repairs": 7044
+      },
+      {
+        "arm": "drift",
+        "n": 10000,
+        "onTime": 0.3966,
+        "ci": [
+          0.3870534847178971,
+          0.4062259261451588
+        ],
+        "contrast": {
+          "wins": 779,
+          "losses": 48,
+          "delta": 0.0731,
+          "ci": [
+            0.0654851834845781,
+            0.08064140418085881
+          ]
+        },
+        "delivered": 0.7209,
+        "safe": 0.3966,
+        "stop": 0.2776,
+        "meanChecks": 6.6039,
+        "falseActions": 0,
+        "repairs": 7022
+      },
+      {
+        "arm": "motor",
+        "n": 10000,
+        "onTime": 0.3977,
+        "ci": [
+          0.3881485332442165,
+          0.40733003282242386
+        ],
+        "contrast": {
+          "wins": 759,
+          "losses": 39,
+          "delta": 0.072,
+          "ci": [
+            0.06460671575787542,
+            0.07932097660753439
+          ]
+        },
+        "delivered": 0.7251,
+        "safe": 0.3977,
+        "stop": 0.273,
+        "meanChecks": 6.596,
+        "falseActions": 0,
+        "repairs": 6998
+      },
+      {
+        "arm": "speed",
+        "n": 10000,
+        "onTime": 0.4697,
+        "ci": [
+          0.4599316973705769,
+          0.47949157293068606
+        ],
+        "contrast": {
+          "wins": 0,
+          "losses": 0,
+          "delta": 0,
+          "ci": [
+            -0.0005021363513205406,
+            0.0005021363513205406
+          ]
+        },
+        "delivered": 0.8589,
+        "safe": 0.0459,
+        "stop": 0.1391,
+        "meanChecks": 6.0857,
+        "falseActions": 0,
+        "repairs": 11114
+      },
+      {
+        "arm": "wait",
+        "n": 10000,
+        "onTime": 0.275,
+        "ci": [
+          0.26633613449168825,
+          0.28383666477511615
+        ],
+        "contrast": {
+          "wins": 2021,
+          "losses": 74,
+          "delta": 0.1947,
+          "ci": [
+            0.18366616885404885,
+            0.20553829925074696
+          ]
+        },
+        "delivered": 0.4961,
+        "safe": 0.275,
+        "stop": 0.5026,
+        "meanChecks": 7.4407,
+        "falseActions": 0,
+        "repairs": 0
+      }
+    ]
+  },
+  {
+    "version": "1.0.0",
+    "config": {
+      "seed": 42,
+      "count": 10000,
+      "profile": "stress",
+      "deadline": 45
+    },
+    "stats": [
+      {
+        "arm": "full",
+        "n": 10000,
+        "onTime": 0.0419,
+        "ci": [
+          0.03814572841630539,
+          0.04600609089090848
+        ],
+        "contrast": null,
+        "delivered": 0.2797,
+        "safe": 0.0419,
+        "stop": 0.7196,
+        "meanChecks": 10.2424,
+        "falseActions": 0,
+        "repairs": 12925
+      },
+      {
+        "arm": "instant",
+        "n": 10000,
+        "onTime": 0.0676,
+        "ci": [
+          0.06284353350164908,
+          0.072688548289312
+        ],
+        "contrast": {
+          "wins": 14,
+          "losses": 271,
+          "delta": -0.0257,
+          "ci": [
+            -0.030207860987253563,
+            -0.021166329204288556
+          ]
+        },
+        "delivered": 0.2797,
+        "safe": 0.0676,
+        "stop": 0.7196,
+        "meanChecks": 8.9499,
+        "falseActions": 3977,
+        "repairs": 12925
+      },
+      {
+        "arm": "range",
+        "n": 10000,
+        "onTime": 0.019,
+        "ci": [
+          0.016503013280984014,
+          0.021866393151606846
+        ],
+        "contrast": {
+          "wins": 239,
+          "losses": 10,
+          "delta": 0.0229,
+          "ci": [
+            0.018706278360209855,
+            0.027070723794899665
+          ]
+        },
+        "delivered": 0.1412,
+        "safe": 0.019,
+        "stop": 0.8587,
+        "meanChecks": 9.7029,
+        "falseActions": 0,
+        "repairs": 7306
+      },
+      {
+        "arm": "drift",
+        "n": 10000,
+        "onTime": 0.0199,
+        "ci": [
+          0.0173414598593831,
+          0.022827255376140543
+        ],
+        "contrast": {
+          "wins": 228,
+          "losses": 8,
+          "delta": 0.022,
+          "ci": [
+            0.017954244255872564,
+            0.026023661744669337
+          ]
+        },
+        "delivered": 0.1401,
+        "safe": 0.0199,
+        "stop": 0.8594,
+        "meanChecks": 9.6756,
+        "falseActions": 0,
+        "repairs": 7055
+      },
+      {
+        "arm": "motor",
+        "n": 10000,
+        "onTime": 0.0205,
+        "ci": [
+          0.0179012340989316,
+          0.02346702033854723
+        ],
+        "contrast": {
+          "wins": 220,
+          "losses": 6,
+          "delta": 0.0214,
+          "ci": [
+            0.017490252020300114,
+            0.025288256543863366
+          ]
+        },
+        "delivered": 0.146,
+        "safe": 0.0205,
+        "stop": 0.8536,
+        "meanChecks": 9.7769,
+        "falseActions": 0,
+        "repairs": 7415
+      },
+      {
+        "arm": "speed",
+        "n": 10000,
+        "onTime": 0.0419,
+        "ci": [
+          0.03814572841630539,
+          0.04600609089090848
+        ],
+        "contrast": {
+          "wins": 0,
+          "losses": 0,
+          "delta": 0,
+          "ci": [
+            -0.0005021363513205406,
+            0.0005021363513205406
+          ]
+        },
+        "delivered": 0.2797,
+        "safe": 0.0056,
+        "stop": 0.7196,
+        "meanChecks": 10.2424,
+        "falseActions": 0,
+        "repairs": 12925
+      },
+      {
+        "arm": "wait",
+        "n": 10000,
+        "onTime": 0.0024,
+        "ci": [
+          0.001613378809397853,
+          0.0035687763690994733
+        ],
+        "contrast": {
+          "wins": 399,
+          "losses": 4,
+          "delta": 0.0395,
+          "ci": [
+            0.034574691569755414,
+            0.04438563965849025
+          ]
+        },
+        "delivered": 0.0215,
+        "safe": 0.0024,
+        "stop": 0.9784,
+        "meanChecks": 8.5625,
+        "falseActions": 0,
+        "repairs": 0
+      }
+    ]
+  },
+  {
+    "version": "1.0.0",
+    "config": {
+      "seed": 42,
+      "count": 10000,
+      "profile": "clean",
+      "deadline": 45
+    },
+    "stats": [
+      {
+        "arm": "full",
+        "n": 10000,
+        "onTime": 0.8047,
+        "ci": [
+          0.7968136925497122,
+          0.8123522988431973
+        ],
+        "contrast": null,
+        "delivered": 0.9976,
+        "safe": 0.8047,
+        "stop": 0,
+        "meanChecks": 0,
+        "falseActions": 0,
+        "repairs": 0
+      },
+      {
+        "arm": "instant",
+        "n": 10000,
+        "onTime": 0.8047,
+        "ci": [
+          0.7968136925497122,
+          0.8123522988431973
+        ],
+        "contrast": {
+          "wins": 0,
+          "losses": 0,
+          "delta": 0,
+          "ci": [
+            -0.0005021363513205406,
+            0.0005021363513205406
+          ]
+        },
+        "delivered": 0.9976,
+        "safe": 0.8047,
+        "stop": 0,
+        "meanChecks": 0,
+        "falseActions": 0,
+        "repairs": 0
+      },
+      {
+        "arm": "range",
+        "n": 10000,
+        "onTime": 0.8047,
+        "ci": [
+          0.7968136925497122,
+          0.8123522988431973
+        ],
+        "contrast": {
+          "wins": 0,
+          "losses": 0,
+          "delta": 0,
+          "ci": [
+            -0.0005021363513205406,
+            0.0005021363513205406
+          ]
+        },
+        "delivered": 0.9976,
+        "safe": 0.8047,
+        "stop": 0,
+        "meanChecks": 0,
+        "falseActions": 0,
+        "repairs": 0
+      },
+      {
+        "arm": "drift",
+        "n": 10000,
+        "onTime": 0.8047,
+        "ci": [
+          0.7968136925497122,
+          0.8123522988431973
+        ],
+        "contrast": {
+          "wins": 0,
+          "losses": 0,
+          "delta": 0,
+          "ci": [
+            -0.0005021363513205406,
+            0.0005021363513205406
+          ]
+        },
+        "delivered": 0.9976,
+        "safe": 0.8047,
+        "stop": 0,
+        "meanChecks": 0,
+        "falseActions": 0,
+        "repairs": 0
+      },
+      {
+        "arm": "motor",
+        "n": 10000,
+        "onTime": 0.8047,
+        "ci": [
+          0.7968136925497122,
+          0.8123522988431973
+        ],
+        "contrast": {
+          "wins": 0,
+          "losses": 0,
+          "delta": 0,
+          "ci": [
+            -0.0005021363513205406,
+            0.0005021363513205406
+          ]
+        },
+        "delivered": 0.9976,
+        "safe": 0.8047,
+        "stop": 0,
+        "meanChecks": 0,
+        "falseActions": 0,
+        "repairs": 0
+      },
+      {
+        "arm": "speed",
+        "n": 10000,
+        "onTime": 0.8047,
+        "ci": [
+          0.7968136925497122,
+          0.8123522988431973
+        ],
+        "contrast": {
+          "wins": 0,
+          "losses": 0,
+          "delta": 0,
+          "ci": [
+            -0.0005021363513205406,
+            0.0005021363513205406
+          ]
+        },
+        "delivered": 0.9976,
+        "safe": 0.0603,
+        "stop": 0,
+        "meanChecks": 0,
+        "falseActions": 0,
+        "repairs": 0
+      },
+      {
+        "arm": "wait",
+        "n": 10000,
+        "onTime": 0.8047,
+        "ci": [
+          0.7968136925497122,
+          0.8123522988431973
+        ],
+        "contrast": {
+          "wins": 0,
+          "losses": 0,
+          "delta": 0,
+          "ci": [
+            -0.0005021363513205406,
+            0.0005021363513205406
+          ]
+        },
+        "delivered": 0.9976,
+        "safe": 0.8047,
+        "stop": 0,
+        "meanChecks": 0,
+        "falseActions": 0,
+        "repairs": 0
+      }
+    ]
+  }
+]

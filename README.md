@@ -2,7 +2,42 @@
 
 [中文说明](README.zh-CN.md) · [Experiment data](results/example.json) · [Tests](https://github.com/lvmtl/embodied-recovery/actions)
 
-**[Open the interactive lab ↗](https://lvmtl.github.io/embodied-recovery/)** · v0.9 · Chinese interface · No install
+**[Open the interactive lab ↗](https://lvmtl.github.io/embodied-recovery/)** · v1.0 · Chinese interface · No install
+
+## [Autonomous recovery benchmark ↗](https://lvmtl.github.io/embodied-recovery/benchmark.html)
+
+[Compare the five navigation policies online](https://lvmtl.github.io/embodied-recovery/?compare=5). The separate benchmark fixes adaptive-memory navigation and runs seven recovery configurations in independent worlds with matched maps, slips and fault schedules. It makes no LLM calls. The five recorded maps are excluded from the sampling procedure as a source of repeated observations.
+
+### Reproduce v1.0
+
+Select a profile, map count, seed and cycle budget in the browser. Reference reports contain summaries. Rerun to download episode CSV and JSON. With Node.js 22.18+ use the same arguments below. The optional last argument is a fresh output prefix. Omit it for summary-only output.
+
+```sh
+node --test simulation.test.mjs
+node run-benchmark.mjs 10000 42 standard 45 standard-42
+node run-benchmark.mjs 10000 42 stress 45 stress-42
+node run-benchmark.mjs 10000 42 clean 45 clean-42
+```
+
+### [Reference results](reference-v1.json)
+
+The same 10,000 maps starting at seed 42 were evaluated under three conditions and seven configurations, totaling 210,000 simulations. The primary endpoint is delivery within 45 cycles.
+
+| Profile | Full | Immediate action | Wait only | Full minus wait, percentage points (approx. 95% interval) |
+|---|---:|---:|---:|---:|
+| Standard | 46.97% | 51.39% | 27.50% | +19.47 [18.37, 20.55] |
+| Stress | 4.19% | 6.76% | 0.24% | +3.95 [3.46, 4.44] |
+| Clean | 80.47% | 80.47% | 80.47% | 0 [−0.05, 0.05] |
+
+Immediate action gained 4.42 points in standard conditions and caused 2,909 interventions on false alerts. Removing speed feedback left on-time delivery unchanged but reduced collision-free on-time delivery from 46.97% to 4.59%. Speed affects forces and drive seconds. The cycle score does not count seconds. Under stress the full controller still stopped on 71.96% of maps.
+
+### Protocol
+
+- Each map is a paired unit. Friction is sampled uniformly from 0.1, 0.2, 0.35, 0.5 and 0.7. Slip is sampled from 0%, 5%, 10%, 15% and 20%. Terrain changes every five steps, memory holds 24 cells and speed is capped at 3 m/s. Clean runs retain terrain changes and slips. Overlapping seed ranges reuse samples.
+- Each consecutive five-step window contains one randomly timed injection. Standard uses 1–3 windows and stress uses 4. A one-check false drive alert accounts for 15% of injections. Permanent dual failures account for 3% and 10% respectively. Other events split equally between failed range, pose drift and drive dropout. Transients last 2–7 or 4–9 checks. Repair fails with probability 15% or 35%, respectively. Schedules are sampled before running controllers.
+- Remove confirmation, backup ranging, recalibration, drive restart or speed feedback individually. A wait-only control disables all repair actions. Full recovery acts once after two abnormal checks. Six failed checks stop the episode. A failed action can still be followed by spontaneous clearance. Confirmation filters all one-check false alerts by construction.
+- Each navigation step (including pickup, delivery, waiting and slipping), check and intervention costs one cycle. The deadline is a scoring threshold. Runs end on delivery, stop or 100 navigation steps. All maps remain in the denominator. Exports retain schedules, actual events, costs and impacts. Rates use 95% Wilson intervals. Paired contrasts subtract opposite endpoints of two 97.5% Wilson intervals for the two discordant proportions. This gives an approximate conservative interval per comparison with no adjustment across arms.
+- [Simulation assumptions](benchmark.js) include fault durations, false alarms, repair probabilities and costs. Sampling intervals do not capture model error or hardware reliability.
 
 ### [Run the five-policy fault experiment](https://lvmtl.github.io/embodied-recovery/?fault=1)
 

@@ -16,26 +16,28 @@ export function diagnose(sample) {
 
 function read(a,walls,incident) {
   const {kind,checks}=incident
-  const active=checks<=4
+  const active=checks<=(incident.duration ?? 4)
   const primary=kind==='dual' || (active && kind==='range') ? null : scan(a.pose,walls)
   const spare=kind==='dual' ? null : scan(a.pose,walls)
-  const bias=active && kind==='drift' ? 0.4 : 0
+  const bias=active && kind==='drift' ? (incident.bias ?? 0.4) : 0
   return {
     ranges:incident.backup ? spare : primary,
-    offset:a.pose.x+bias-center(a.pos).x-(incident.calibration || 0),
+    offset:a.pose.x+bias-center(a.pos).x-(active ? incident.calibration || 0 : 0),
     ready:!(active && kind==='motor' && !incident.rebooted)
   }
 }
 
-function inspect(a,walls,incident,automatic) {
+function inspect(a,walls,incident,automatic,fault) {
   incident.checks++
   const sample=read(a,walls,incident)
   incident.sample=sample
   const failure=diagnose(sample)
   if (!failure) {
-    incident.result=incident.action?'restored':'cleared'
+    // Do not attribute natural expiry to an attempted action.
+    const repaired=incident.action && !incident.failed && incident.checks<=(incident.duration ?? 4)
+    incident.result=repaired?'restored':'cleared'
     if (incident.action==='motor') a.restartLimit=true
-    a.status=incident.action?'复检通过':'自然恢复'
+    a.status=repaired?'复检通过':'自然恢复'
     return
   }
   incident.diagnosis=failure
@@ -43,8 +45,13 @@ function inspect(a,walls,incident,automatic) {
   if (incident.checks>=budget) {
     incident.result='stopped'
     a.status='复检失败 · 安全停机'
-  } else if (automatic && !incident.action) {
+  } else if (automatic && !incident.action && failure!==fault.disabled &&
+             incident.checks>=(fault.confirm ?? 1)) {
     incident.action=failure
+    if (incident.failed) {
+      a.status='已尝试修复，等待复检'
+      return
+    }
     if (failure==='range') incident.backup=true
     if (failure==='motor') incident.rebooted=true
     if (failure==='drift') incident.calibration=sample.offset
@@ -59,7 +66,8 @@ export function checkpoint(s,config,log) {
   if (!s.checking) {
     if (s.checked===next) return false
     const index=(next-fault.start)/5
-    const kind=fault.kind==='mixed' ? sequence[index] : index===0 ? fault.kind : null
+    const event=fault.schedule?.find(e=>e.step===next)
+    const kind=fault.schedule ? event?.kind : fault.kind==='mixed' ? sequence[index] : index===0 ? fault.kind : null
     if (!kind) return false
     s.checking={kind,step:next,cycle:0}
     log('第 '+next+' 步前注入 · '+scenarios[kind])
@@ -67,7 +75,7 @@ export function checkpoint(s,config,log) {
       a.motion=null
       if (a.done) continue
       a.incidents ??= []
-      a.incidents.push({kind,step:next,checks:0,result:'pending'})
+      a.incidents.push({...event,kind,step:next,checks:0,result:'pending'})
     }
   }
   s.checking.cycle++
@@ -77,7 +85,7 @@ export function checkpoint(s,config,log) {
     const incident=a.incidents.at(-1)
     if (incident.result!=='pending') continue
     const automatic=fault.mode==='all' || (fault.mode==='feedback' && a.type==='feedback')
-    inspect(a,s.walls,incident,automatic)
+    inspect(a,s.walls,incident,automatic,fault)
     log(String.fromCharCode(65+i)+' · '+scenarios[incident.diagnosis]+' · '+a.status)
     if (incident.result==='pending') waiting=true
     if (incident.result==='stopped') s.halted=true

@@ -276,3 +276,69 @@ test('mixed faults preserve recorded model queries for every replay seed',async(
     assert.ok(s.agents.every(a=>a.incidents.length===3))
   }
 })
+
+import {run,scenario,evaluate,paired as pairedRate,wilson,csv,arms} from './benchmark.js'
+
+test('benchmark preserves seeds and pairing across profiles and exports',()=>{
+  const a=run({count:8,seed:77})
+  assert.deepEqual(a,run({count:8,seed:77}))
+  assert.equal(csv(a).split('\n').length,57)
+  assert.equal(Object.keys(arms).length,7)
+  for (const {scene,results} of a.runs) {
+    const clean=scenario(77,scene.index,'clean')
+    assert.deepEqual({...scene,schedule:[]},clean)
+    assert.deepEqual(Object.keys(results),Object.keys(arms))
+    assert.equal(results.full.steps,results.speed.steps)
+    assert.equal(results.full.onTime,results.speed.onTime)
+    assert.ok(results.full.falseActions===0)
+  }
+  assert.throws(()=>run({count:0}))
+  assert.throws(()=>run({profile:'unknown'}))
+})
+
+test('false alerts, failed repairs and natural expiry are scored separately',()=>{
+  const base=scenario(42,0,'clean')
+  const inject=(event,arm='full')=>evaluate({...base,schedule:[{kind:'motor',step:1,...event}]},arm,45)
+  const alert={alarm:true,duration:1}
+  assert.equal(inject(alert).attempts,0)
+  assert.equal(inject(alert,'instant').falseActions,1)
+  assert.equal(inject(alert,'instant').repairs,0)
+  const failed=inject({duration:7,failed:true})
+  assert.equal(failed.stops,1)
+  assert.equal(failed.cycles,7)
+  assert.equal(failed.delivered,false)
+  assert.equal(inject({duration:5,failed:true}).cleared,1)
+  assert.equal(inject({duration:5,failed:true}).repairs,0)
+})
+
+test('ablations disable only their own action, retries count against budget',()=>{
+  for(const kind of ['range','drift','motor']){
+    const scene={...scenario(9,1,'clean'),schedule:[{kind,step:1,duration:7,bias:-0.4}]}
+    const full=evaluate(scene,'full',150)
+    assert.equal(full.repairs,1)
+    assert.equal(full.cycles,full.steps+4)
+    assert.equal(evaluate(scene,kind,150).stops,1)
+    assert.equal(evaluate(scene,'wait',150).attempts,0)
+    assert.equal(evaluate(scene,kind==='range'?'motor':'range',150).repairs,1)
+    assert.equal(evaluate(scene,'full',full.cycles-1).onTime,false)
+    assert.equal(evaluate(scene,'full',full.cycles).onTime,full.delivered)
+  }
+})
+
+test('intervals cover boundary rates and respect paired direction',()=>{
+  assert.equal(wilson(0,10)[0],0)
+  assert.equal(wilson(10,10)[1],1)
+  assert.ok(Math.abs(wilson(50,100)[0]-0.40383)<0.00001)
+  const comparison=pairedRate(40,10,100)
+  assert.equal(comparison.delta,0.3)
+  assert.ok(comparison.ci[0]>0 && comparison.ci[1]>0.3)
+  assert.ok(pairedRate(0,0,100).ci[0]<0)
+})
+
+test('no faults gives identical outcomes with and without automatic repairs',()=>{
+  const report=run({count:8,profile:'clean'})
+  for(const {results:{full,wait}} of report.runs) {
+    assert.deepEqual({...full,arm:'wait'},wait)
+    assert.equal(full.checks,0)
+  }
+})
