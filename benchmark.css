@@ -52,3 +52,9 @@ form,article,details{padding:13px}
 .metrics div{font-size:11px;padding:8px 5px}
 .metrics b{font-size:17px}
 }
+.bar{grid-template-columns:158px 1fr 76px 90px}
+@media(max-width:720px){
+ .bar{grid-template-columns:105px minmax(20px,1fr) 49px 51px}
+ .metrics{align-items:stretch}
+ .metrics div{display:flex;flex-direction:column;justify-content:space-between}
+}

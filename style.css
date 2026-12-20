@@ -146,3 +146,20 @@ button[aria-pressed=true]{background:var(--green);color:white;border-color:var(-
 #faultLab button{background:#096c54;color:white}
 #chart table{min-width:1080px}
 @media(max-width:670px){.diagnosis{font-size:11px;padding:5px}}
+nav a{margin:0}
+.cardhead{flex-wrap:wrap}
+.cardhead select{max-width:100%}
+#results .row,.heading{flex-wrap:wrap}
+#chart table{min-width:1280px}
+@media(max-width:800px){
+ .bar{flex-wrap:wrap;height:auto;padding-top:12px}
+ nav{order:3;width:100%;height:46px;justify-content:space-between;gap:6px}
+}
+@media(max-width:540px){
+ .maps{grid-template-columns:minmax(0,1fr);gap:12px}
+ #mode{max-width:100%}
+ .cardhead small{width:auto}
+ .stats{font-size:12px}
+ #export{white-space:nowrap}
+ .brand{font-size:16px}
+}

@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Embodied Recovery · 具身智能实验室</title>
+<title>Embodied Recovery · Robot recovery lab</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
@@ -11,30 +11,30 @@
 <body>
 <header><div class="wrap bar">
   <div class="brand"><span class="logo"><i></i></span>Embodied Recovery</div>
-  <nav><a href="benchmark.html">Benchmark</a><button id="live" class="active">对照实验</button><button id="batch">批量评测</button><button id="help">实验指南</button></nav>
+  <nav><a href="benchmark.html">Benchmark</a><button id="live" class="active">Lab</button><button id="batch">Batch</button><button id="help">Guide</button></nav>
   <a href="https://github.com/lvmtl/embodied-recovery" target="_blank" rel="noopener">GitHub ↗</a>
 </div></header>
 <main class="wrap">
-<div class="heading"><div><div class="eyebrow">WAREHOUSE &nbsp; / &nbsp; V1.0</div><h1 id="title">机器人仓库实验</h1></div>
-<button id="export">↓ &nbsp;导出轨迹 JSON</button></div>
+<div class="heading"><div><div class="eyebrow">WAREHOUSE &nbsp; / &nbsp; V1.0</div><h1 id="title">Warehouse lab</h1></div>
+<button id="export">↓ &nbsp;Export JSON</button></div>
 <section class="panel compare">
- <div class="row"><label for="mode">对比模式</label>
- <select id="mode"><option value="classic">经典算法</option><option value="five">五策略 · DeepSeek 回放</option><option value="fiveLive">五策略 · 实时 LLM</option><option value="recorded">四策略 · DeepSeek 回放</option><option value="live">四策略 · 实时 LLM</option></select>
- <button id="demo">体验五策略对比</button>
- <div id="views"><button id="space" aria-pressed="true">3D 仓库</button><button id="flat" aria-pressed="false">2D 地图</button></div></div>
+ <div class="row"><label for="mode">Mode</label>
+ <select id="mode"><option value="classic">Classic</option><option value="five">5 policies · DeepSeek replay</option><option value="fiveLive">5 policies · Live LLM</option><option value="recorded">4 policies · DeepSeek replay</option><option value="live">4 policies · Live LLM</option></select>
+ <button id="demo">Compare five policies</button>
+ <div id="views"><button id="space" aria-pressed="true">3D view</button><button id="flat" aria-pressed="false">2D map</button></div></div>
  <div id="cameraBar" class="row">
-  <button id="homeView">全景</button><button id="follow" aria-pressed="false">跟随机器人</button>
-  <button id="leftView" aria-label="向左旋转">↶</button><button id="rightView" aria-label="向右旋转">↷</button>
-  <button id="outView" aria-label="缩小">−</button><button id="inView" aria-label="放大">＋</button>
-  <small>拖动旋转视角 · 点击地面或箱体编辑障碍</small>
+  <button id="homeView">Overview</button><button id="follow" aria-pressed="false">Follow robot</button>
+  <button id="leftView" aria-label="Rotate left">↶</button><button id="rightView" aria-label="Rotate right">↷</button>
+  <button id="outView" aria-label="Zoom out">−</button><button id="inView" aria-label="Zoom in">＋</button>
+  <small>Drag to orbit · Click the floor or a box to edit obstacles</small>
  </div>
  <div id="graphics" role="status"></div>
  <div id="connection" hidden>
-   <label>完整接口地址<input id="endpoint" type="url" placeholder="https://…/v1/chat/completions" autocomplete="off"></label>
-   <label>模型名称<input id="model" placeholder="模型 ID" autocomplete="off"></label>
-   <label>API Key（可选）<input id="key" type="password" autocomplete="off" placeholder="仅本页使用"></label>
-   <button id="local">本机 Ollama</button>
-   <p>仅使用可信且允许跨域的接口。点击开始、单步或运行评测后，浏览器将路径摘要和密钥直接发往所填地址。密钥不存储、不导出。每轮最多 100 次选路，重试可能重复请求，服务商可能收费。</p>
+   <label>Endpoint URL<input id="endpoint" type="url" placeholder="https://…/v1/chat/completions" autocomplete="off"></label>
+   <label>Model name<input id="model" placeholder="Model ID" autocomplete="off"></label>
+   <label>API key (optional)<input id="key" type="password" autocomplete="off" placeholder="This page only"></label>
+   <button id="local">Local Ollama</button>
+   <p>Use a trusted endpoint with CORS enabled. Start, Step and Run batch send route summaries and your key directly to that endpoint. Keys stay in page memory and are excluded from exports. Each run allows up to 100 decisions. Retries may add requests and charges.</p>
  </div>
  <div id="modelInfo" role="status"></div>
 </section>
@@ -42,72 +42,73 @@
 <section id="arena">
  <div id="health" role="status" hidden></div>
   <div class="maps" id="maps"></div>
- <div class="legend"><span><b class="wall"></b>障碍</span><span><b class="dynamic"></b>新增障碍</span><span><b class="known"></b>已知障碍</span><span><b class="parcel"></b>取件</span><span><b class="flag"></b>送达</span><span>┄ 计划路线</span></div>
+ <div class="legend"><span><b class="wall"></b>Obstacle</span><span><b class="dynamic"></b>New obstacle</span><span><b class="known"></b>Remembered wall</span><span><b class="parcel"></b>Pickup</span><span><b class="flag"></b>Delivery</span><span>┄ Planned route</span></div>
  <div class="controls panel">
-   <button id="play" class="primary">▶　开始</button><button id="step" title="单步前进">单步</button><button id="reset" aria-label="重置这一轮" title="重置这一轮">↺</button>
-   <input type="range" id="seek" min="0" max="0" value="0" aria-label="轨迹回放">
+   <button id="play" class="primary">▶ Start</button><button id="step" title="Advance one step">Step</button><button id="reset" aria-label="Reset run" title="Reset run">↺</button>
+   <input type="range" id="seek" min="0" max="0" value="0" aria-label="Replay timeline">
    <output id="counter"></output>
-   <select id="speed" aria-label="播放速度"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option></select>
+   <select id="speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option></select>
  </div>
- <p id="hint" role="status">点击任意地图增删障碍，两侧同步变化。拖动进度条可回放。</p>
- <section class="panel log"><h2>事件记录</h2><div id="events"></div></section>
+ <p id="hint" role="status">Click a map to edit obstacles for all robots. Drag the timeline to replay.</p>
+ <section class="panel log"><h2>Event log</h2><div id="events"></div></section>
 </section>
 <section id="results" class="panel" hidden>
- <h2>策略表现</h2><p>各策略共享地图、环境变化与每步打滑抽样。从当前种子开始，逐轮递增。回放模式在种子 3–7 之间循环。</p>
- <div class="row"><select id="count" aria-label="评测轮数"><option>50</option><option selected>100</option><option>500</option></select> 轮 <button id="run" class="primary">运行评测</button><button id="stop" hidden>停止</button></div>
+ <h2>Policy results</h2><p>Policies share the map, terrain changes and slip samples. Each run advances the seed. Replay cycles through seeds 3–7.</p>
+ <div class="row"><select id="count" aria-label="Number of runs"><option>50</option><option selected>100</option><option>500</option></select> runs <button id="run" class="primary">Run batch</button><button id="stop" hidden>Stop</button></div>
  <div id="chart" aria-live="polite"></div>
 </section>
 <aside class="panel">
  <section class="physics" id="faultLab">
- <h2>故障实验</h2>
- <label for="fault">故障注入</label>
- <select id="fault"><option value="off">关闭</option><option value="mixed">连续三项故障</option><option value="range">测距断流</option><option value="drift">定位漂移</option><option value="motor">驱动掉线</option><option value="dual">双路测距失效</option></select>
- <label for="faultStart">第几步前触发</label>
+ <h2>Fault lab</h2>
+ <label for="fault">Inject fault</label>
+ <select id="fault"><option value="off">Off</option><option value="mixed">Three faults in sequence</option><option value="range">Range dropout</option><option value="drift">Pose drift</option><option value="motor">Drive offline</option><option value="dual">Both sensors offline</option></select>
+ <label for="faultStart">Inject before step</label>
  <input id="faultStart" type="number" min="1" max="100" value="3">
- <label for="repair">自主恢复</label>
- <select id="repair"><option value="all">全部启用</option><option value="feedback">仅物理纠错启用</option><option value="none">全部等待</option></select>
- <p>连续模式每隔 5 步注入一项。自检暂停导航，最多 6 次。更改设置会重置本轮。</p>
- <button id="faultDemo">体验故障恢复</button>
+ <label for="repair">Automatic recovery</label>
+ <select id="repair"><option value="all">All robots</option><option value="feedback">Speed feedback only</option><option value="none">All wait</option></select>
+ <p>Sequence mode injects one fault every five steps. Navigation pauses for up to six checks. Changing settings resets the run.</p>
+ <button id="faultDemo">Try fault recovery</button>
  </section>
  <section class="physics">
- <h2>刚体物理 <small>cannon-es</small></h2>
- <label for="mu">地面摩擦系数 μ <output id="muText"></output></label>
+ <h2>Physics <small>cannon-es</small></h2>
+ <label for="mu">Floor friction μ <output id="muText"></output></label>
  <input id="mu" type="range" min="0.05" max="0.8" step="0.05" value="0.35">
- <label for="velocity">目标速度 <output id="velocityText"></output></label>
+ <label for="velocity">Target speed <output id="velocityText"></output></label>
  <input id="velocity" type="range" min="1" max="3" step="0.25" value="3">
- <button id="crash">碰撞演示</button>
- <p>首步前方放置箱体。调高摩擦系数后再单步，对比撞击峰值。</p>
+ <button id="crash">Impact demo</button>
+ <p>A box blocks the lane. Raise friction and press Step to compare peak impact forces.</p>
  </section>
- <h2>实验设置</h2>
- <label for="seed">地图种子</label>
- <div class="row"><input id="seed" type="number" min="0" max="999999" value="3"><button id="shuffle">换一张</button></div>
- <label for="interval">环境变化</label>
- <select id="interval"><option value="0">静态地图</option><option value="3">每 3 步</option><option selected value="5">每 5 步</option><option value="10">每 10 步</option></select>
- <label for="slip">移动失败率 <output id="noise"></output></label>
+ <h2>Settings</h2>
+ <label for="seed">Map seed</label>
+ <div class="row"><input id="seed" type="number" min="0" max="999999" value="3"><button id="shuffle">Shuffle</button></div>
+ <label for="interval">Terrain changes</label>
+ <select id="interval"><option value="0">Static map</option><option value="3">Every 3 steps</option><option selected value="5">Every 5 steps</option><option value="10">Every 10 steps</option></select>
+ <label for="slip">Slip probability <output id="noise"></output></label>
  <input id="slip" type="range" value="10" min="0" max="100">
- <label for="capacity">自适应记忆容量 <output id="cap"></output></label>
+ <label for="capacity">Memory capacity <output id="cap"></output></label>
  <input id="capacity" type="range" min="4" max="40" value="24">
- <p id="resetInfo">更改参数会重置实验。每轮最多 100 步。</p>
- <div id="layers"><h2>地图图层</h2>
- <label><input id="plan" type="checkbox" checked>计划路线</label>
- <label><input id="trail" type="checkbox" checked>移动轨迹</label>
- <label><input id="memory" type="checkbox" checked>障碍记忆</label></div>
+ <p id="resetInfo">Changing a setting resets the run. Each run lasts up to 100 steps.</p>
+ <div id="layers"><h2>Map layers</h2>
+ <label><input id="plan" type="checkbox" checked>Planned route</label>
+ <label><input id="trail" type="checkbox" checked>Travel history</label>
+ <label><input id="memory" type="checkbox" checked>Remembered walls</label></div>
 </aside>
 </div>
 </main>
-<dialog id="guide"><button id="close" aria-label="关闭">×</button>
-<h2>怎样看懂一次纠错？</h2>
-<p>故障实验在导航前停车自检。测距无读数时切换备用通道，定位偏差超过 10 cm 时按停靠标记校准，驱动无响应时复位并将下一段限速至 1.25 m/s。复检通过才恢复。短时故障持续 4 个自检周期，双路失效持续到第 6 次检查后安全停机。自检是离散模拟，按各车就绪前的检查次数统计，所有车就绪后同步出发，不计入直行时间。</p>
-<p>物理纠错沿用自适应记忆路线。撞击、打滑或越过格心超过 6.5 cm 时降低下一段速度，连续三段无撞击且越位小于 3.5 cm 时逐级提速。打滑是共享的外部扰动，降速不会改变抽样。比较 C 和 E 的碰撞段、冲量与直行时间，转向和等待不计时。</p>
-<p>每段直线用 cannon-es 以 120 Hz 求解。底盘为空载 12 kg、载货 16 kg 的锁转球体，受重力、驱动力和滑动摩擦。行驶 0.72 米后滑行，随后主动纠偏，在目标附近停止。橙线显示撞击法向力，绿线显示地面摩擦力，曲线共用本段最大值作为纵轴上限。力值单位为牛顿。</p>
-<p>碰撞段数统计接触箱体或边界的行驶段。行驶秒数只累计直线运动，转向、取送和随机失步单独按动作计。轨迹按固定播放时长压缩展示。回放可以调整物理参数，策略仍按停靠后的格点决策。</p>
-<p>3D 仓库使用差速轮运动学和碰撞检测。每格 1 米，机器人先原地转向再前进；取件后包裹随车移动。视角联动，可点击「全景」复位。切换 2D / 3D 可保留当前进度。模型回放使用固定地图。</p>
-<p>机器人从左上角出发，先取黄色包裹，再送到蓝旗。它知道目标位置，只能看见上下左右四格。你看到的是整张地图。</p>
-<p>点击「单步」，在虚线前方加一堵墙。机器人靠近后会检查下一步，在发现原路线受阻时尝试绕行。地图下方会记录路线变化。橙色障碍可以被移除，带白点的格子表示上次决策使用的障碍记忆，可能已经过期。</p>
-<p>反应式只使用当前观测。静态记忆一直保留发现的墙。自适应记忆会移除重新看见的空地记录，容量满时淘汰最久未见的墙，找不到路时逐步撤销旧记录。三者均使用广度优先搜索。</p>
-<p>实线是走过的路，虚线是上次决策的预计路线。重规划次数统计新观测使预计下一步改变方向的次数。打滑消耗一步，机器人停在原地。回看时编辑地图会从该步重新开始推演。</p>
-<p>含模型的模式中，D 使用自适应障碍记忆，出发、切换目标或路径失效时，为每个可行方向生成一条最短候选路线。模型根据方向、长度和重复访问数选路。只有一条路线时直接执行。取送件、避碰与打滑由仿真器处理。</p>
-<p>回放使用五张固定地图的真实 DeepSeek 选路记录，锁定环境参数。实时模式可自由改图，支持兼容 Chat Completions 的接口，或本机 Ollama 的 DeepSeek R1。接口需允许当前网页来源。浏览器限制本机访问时可在本地运行网页。请求失败时暂停，避免混入其他算法的结果。</p>
-<p>批量评测采用自动变化，不含手动编辑。网页使用独立的随机数生成器，种子与 Python 静态基准分别复现。</p>
+<dialog id="guide"><button id="close" aria-label="Close">×</button>
+<h2>How to read a run</h2>
+<h3>Follow the parcel</h3>
+<p>Robots start at the upper left, pick up the yellow parcel and head for the blue flag. You see the whole map. Each robot knows its goal and senses the four adjacent cells. Solid lines show travel history. Dashed lines show the last planned route.</p>
+<p>Press Step, then place an obstacle ahead in classic or live mode. The robot can reroute when it sees the obstacle. Dots mark remembered walls that may have moved. Editing an earlier frame replaces the rest of the run. Switch between 2D and 3D without losing progress. Overview resets the camera.</p>
+<h3>Compare five policies</h3>
+<p>A uses current observations. B remembers every wall. C removes disproven walls and drops old observations when stuck. All three use breadth-first search. D uses adaptive memory and asks a model to choose between candidate paths using direction, distance and revisits. It follows forced moves directly.</p>
+<p>E follows C’s route. It slows after an impact, a slip or an overshoot above 6.5 cm. Three stable legs below 3.5 cm allow a speed increase. Slips are shared random events and consume one step without motion.</p>
+<h3>Test recovery</h3>
+<p>Robots pause before moving. A missing scan triggers backup ranging. Pose error above 10 cm triggers recalibration. Restarting the drive caps the next leg at 1.25 m/s. Each intervention requires a fresh check. Temporary faults last four checks in this demo. Loss of both sensors triggers a safe stop after six failed checks. Navigation resumes when all active robots are ready.</p>
+<h3>Read the forces</h3>
+<p>Each cell spans one metre. The differential-drive model turns in place. For straight travel, cannon-es simulates a rotation-locked sphere at 120 Hz, 12 kg empty or 16 kg loaded. It coasts after 0.72 m and corrects its stop. Green shows floor friction and orange shows impact force on a shared scale in newtons.</p>
+<p>Impact legs count segments with contact against a box or boundary. Drive time excludes turns, pickup, delivery, checks and slip events. Playback compresses each action to a fixed duration.</p>
+<h3>Replay and live inference</h3>
+<p>Replay uses five fixed maps with recorded DeepSeek decisions. Live mode supports Chat Completions or local Ollama with CORS enabled. A failed request pauses the run. Batch runs use automatic changes only. The Python baseline uses separate seeds.</p>
 </dialog>
 </body></html>

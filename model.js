@@ -16,7 +16,7 @@ export async function requestChoice(query,settings,signal) {
   const local=['localhost','127.0.0.1','[::1]'].includes(url.hostname)
   if ((!local && url.protocol!=='https:') || !['http:','https:'].includes(url.protocol) ||
       url.username || url.password || url.search || url.hash || !model.trim()) {
-    throw Error('请填写模型名称和 HTTPS 接口地址，本机可用 HTTP。')
+    throw Error('Enter a model name and an HTTPS endpoint. Local endpoints can use HTTP.')
   }
   const prompt=promptFor(query)
   const headers={'Content-Type':'application/json'}
@@ -25,15 +25,15 @@ export async function requestChoice(query,settings,signal) {
   const letters='ABCD'.slice(0,query.choices.length)
   const body=native ? {
     model,stream:false,raw:true,
-    prompt:'<｜begin▁of▁sentence｜><｜User｜>'+prompt+'<｜Assistant｜><think>\n\n</think>\n\n',
+    prompt:'<|begin▁of▁sentence|><|User|>'+prompt+'<|Assistant|><think>\n\n</think>\n\n',
     format:{type:'string',enum:[...letters]},options:{temperature:0,num_predict:8}
   } : {model,stream:false,messages:[{role:'user',content:prompt}],max_tokens:256}
   const response=await fetch(url,{method:'POST',headers,redirect:'error',credentials:'omit',
     signal:AbortSignal.any([signal,AbortSignal.timeout(60000)]),body:JSON.stringify(body)})
-  if (!response.ok) throw Error('模型接口 HTTP '+response.status+'，请检查地址、额度与凭据。')
+  if (!response.ok) throw Error('Model endpoint returned HTTP '+response.status+'. Check the URL, quota and credentials.')
   const data=await response.json()
   const text=native ? data.response : data.choices?.[0]?.message?.content
   const letter=typeof text==='string' && text.trim().match(/^"?([A-D])"?[.]?$/i)?.[1]?.toUpperCase()
-  if (!letter || !letters.includes(letter)) throw Error('模型未返回有效选项。本步已暂停，请重试或更换模型。')
+  if (!letter || !letters.includes(letter)) throw Error('Invalid model response. Paused. Retry or change models.')
   return letter
 }

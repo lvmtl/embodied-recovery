@@ -53,7 +53,7 @@ export function solveLeg(mu,speed,clearance,mass=12) {
     forces.push([Math.abs(drag),contact])
     if (correcting && Math.abs(cart.position.x-1)<0.006 && Math.abs(cart.velocity.x)<0.06) break
   }
-  if (Math.abs(cart.position.x-1)>=0.006) throw Error('底盘无法在 5 秒内停靠')
+  if (Math.abs(cart.position.x-1)>=0.006) throw Error('The robot could not dock within five seconds.')
   const result={path,forces,peak,friction,normal,impulse,seconds:(path.length-1)*dt}
   if (cache.size>=1024) cache.clear()
   cache.set(key,result)

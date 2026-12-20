@@ -9,16 +9,16 @@ function show(data,source) {
   const [base,...others]=data.stats
   $('results').hidden=false
   $('csv').disabled=!data.runs
-  $('caption').textContent=source+' · '+profiles[profile]+' · '+count+' 张地图 · 种子 '+seed+' · 预算 '+deadline
+  $('caption').textContent=source+' · '+profiles[profile]+' · '+count+' maps · Seed '+seed+' · Budget '+deadline
   $('metrics').innerHTML=[
-    ['完整恢复 · 按时送达',pct(base.onTime)],
-    ['完整恢复 · 停机',pct(base.stop)],
-    ['相对仅等待 · 百分点',points(others.at(-1).contrast.delta)]
+    ['Full recovery · On time',pct(base.onTime)],
+    ['Full recovery · Stopped',pct(base.stop)],
+    ['Gain vs waiting (pp)',points(others.at(-1).contrast.delta)]
   ].map(([label,value])=>`<div>${label}<b>${value}</b></div>`).join('')
   $('plot').innerHTML=data.stats.map(r=>`<div class="bar">
     <div>${arms[r.arm]}</div><div class="track" title="${r.ci.map(pct).join(' – ')}">
     <i style="width:${pct(r.onTime)}"></i><em style="left:${pct(r.ci[0])};width:${pct(r.ci[1]-r.ci[0])}"></em></div>
-    <b>${pct(r.onTime)}</b><span>${r.contrast?points(r.contrast.delta):'基准'}</span></div>`).join('')
+    <b>${pct(r.onTime)}</b><span>${r.contrast?points(r.contrast.delta):'Baseline'}</span></div>`).join('')
   $('rows').innerHTML=data.stats.map(r=>{
     const c=r.contrast
     return '<tr>'+[arms[r.arm],c?c.wins+' / '+c.losses:'—',c?c.ci.map(points).join(' ~ '):'—',
@@ -41,17 +41,17 @@ function reference(profile) {
   if(!refs) return
   const data=refs.find(r=>r.config.profile===profile)
   for(const [key,value] of Object.entries(data.config)) $('settings').elements[key].value=value
-  show(data,'预计算')
-  $('status').textContent='已载入参考汇总。点击运行实验可按上方参数重算并导出逐轮数据。'
+  show(data,'Reference')
+  $('status').textContent='Reference loaded. Run the experiment to reproduce it and export episodes.'
 }
 for(const button of buttons) button.onclick=()=>reference(button.dataset.ref)
 fetch('reference-v1.json').then(r=>r.json()).then(data=>{
   refs=data
   if(!worker && !report){
-    show(refs[0],'预计算')
-    $('status').textContent='下方为 10,000 张地图的预计算结果。运行后显示本次结果。'
+    show(refs[0],'Reference')
+    $('status').textContent='Showing reference results for 10,000 maps. Run the experiment to replace them with your results.'
   }
-}).catch(()=>{if(!worker) $('status').textContent='参考数据暂不可用，仍可运行实验。'})
+}).catch(()=>{if(!worker) $('status').textContent='Reference data is unavailable. You can still run the experiment.'})
 $('settings').onsubmit=event=>{
   event.preventDefault()
   if(worker) return
@@ -62,22 +62,22 @@ $('settings').onsubmit=event=>{
   busy(true)
   $('progress').max=config.count
   $('progress').value=0
-  $('status').textContent='正在初始化仿真，完成前保留上次报告。'
-  current.onerror=()=>finish('实验运行失败，请刷新后重试。')
+  $('status').textContent='Starting simulation. The previous report stays visible until completion.'
+  current.onerror=()=>finish('Experiment failed. Refresh and try again.')
   current.onmessage=({data})=>{
     if(current!==worker) return
     if(data.error) return finish(data.error)
     if(data.report) {
-      show(data.report,'本次运行')
-      finish('完成 '+config.count*7+' 次仿真。各组按地图一一配对。')
+      show(data.report,'Your run')
+      finish('Completed '+config.count*7+' simulations paired by map.')
     } else {
       $('progress').value=data.completed
-      $('status').textContent='已完成 '+data.completed+' / '+config.count+' 张地图'
+      $('status').textContent='Completed '+data.completed+' / '+config.count+' maps'
     }
   }
   current.postMessage(config)
 }
-$('cancel').onclick=()=>finish('已停止，本次未完成的数据已丢弃。')
+$('cancel').onclick=()=>finish('Stopped. Incomplete results discarded.')
 for(const ext of ['csv','json']) $(ext).onclick=()=>{
   const value=ext==='csv'?csv(report):JSON.stringify(report)
   const a=document.createElement('a')

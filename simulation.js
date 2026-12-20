@@ -4,7 +4,7 @@ import {traverse} from './physics.js'
 import {size,initialPose,drive,scan} from './robot.js'
 export {size}
 export const limit = 100, pickup = 70, delivery = 37
-export const policies = {reactive:'反应式', fixed:'静态记忆', adaptive:'自适应记忆'}
+export const policies = {reactive:'Reactive', fixed:'Static memory', adaptive:'Adaptive memory'}
 const cells = Array.from({length:size*size}, (_,i)=>i)
 const adjacent = cells.map(i => [i-size,i+1,i+size,i-1].filter(j =>
   j>=0 && j<cells.length && Math.abs(j%size-i%size)<=1))
@@ -46,17 +46,17 @@ function updateSpeed(a,leg,note) {
   f.lastCommand=leg ? previous : null
   if (!leg || leg.peak>0 || over>0.065) {
     const impact=leg?.peak>0
-    f.reason=!leg?'打滑':impact?'撞击':'制动越位'
+    f.reason=!leg?'Slip':impact?'Impact':'Overshoot'
     const reduction=impact ? 1 : !leg || over>0.10 ? 0.5 : 0.25
     f.speed=Math.max(1,previous-reduction)
     f.stable=0
   } else {
     f.stable=over<0.035 ? f.stable+1 : 0
-    f.reason='保持'
+    f.reason='Holding speed'
     if (f.stable>=3 && previous<f.limit) {
       f.speed=Math.min(f.limit,previous+0.25)
       f.stable=0
-      f.reason='连续三段稳定'
+      f.reason='Three stable legs'
     }
   }
   if (f.speed===previous) return
@@ -68,7 +68,7 @@ function updateSpeed(a,leg,note) {
 function agent(type) {
   return {type,pose:initialPose(),pos:0,goal:pickup,visited:[0],memory:[],steps:0,slips:0,
     motion:null,impacts:0,peakForce:0,driveTime:0,totalImpulse:0,
-    replans:0,done:false,status:'前往取件',plan:[],seen:[]}
+    replans:0,done:false,status:'To pickup',plan:[],seen:[]}
 }
 
 function sense(a,walls,capacity) {
@@ -93,11 +93,11 @@ export function create(config) {
   const walls = cells.filter(i=> i%9>0 && i%9<8 && i>8 && i<72 &&
     i!==pickup && i!==delivery && rand()<0.30)
   const state = {tick:0,walls,changes:[],edits:[],agents:config.types.map(agent),
-    events:[{time:0,text:'地图就绪，机器人从左上角出发。'}]}
+    events:[{time:0,text:'Map ready. Robots start in the upper left.'}]}
   for (const a of state.agents) {
     if (a.type==='feedback') {
       const limit=config.physics?.speed ?? 3
-      a.feedback={limit,speed:limit,stable:0,cuts:0,recoveries:0,reason:'等待观测'}
+      a.feedback={limit,speed:limit,stable:0,cuts:0,recoveries:0,reason:'Awaiting data'}
     }
     sense(a,walls,config.capacity)
   }
@@ -121,7 +121,7 @@ export function toggle(s,i,manual=true) {
   s.changes = s.changes.filter(j=>j!==i)
   if (walls.has(i)) s.changes.push(i)
   if (manual) s.edits.push({time:s.tick,cell:i})
-  log(s,(manual?'手动':'环境')+(walls.has(i)?'添加':'移除')+'障碍 · 第 '+(Math.floor(i/9)+1)+' 行，第 '+(i%9+1)+' 列')
+  log(s,(manual?'Manual edit · ':'Terrain change · ')+(walls.has(i)?'Added ':'Removed ')+'obstacle · Row '+(Math.floor(i/9)+1)+' · Column '+(i%9+1))
   return true
 }
 
@@ -160,10 +160,10 @@ function* selectRoute(a,note) {
   const query={pos:a.pos,goal:a.goal,choices}
   const letter=yield query
   const index='ABCD'.indexOf(letter)
-  if (!paths[index]) throw Error('无效的模型决策')
+  if (!paths[index]) throw Error('Invalid model choice')
   a.plan=paths[index]
   a.decisions.push({step:a.steps,query,letter})
-  note('模型选择 '+letter+' · '+choices[index].direction+' · 预计 '+choices[index].steps+' 步')
+  note('Model chose '+letter+' · '+choices[index].direction+' · Estimate '+choices[index].steps+' steps')
 }
 
 function* tick(s,config) {
@@ -179,17 +179,17 @@ function* tick(s,config) {
     a.steps++
     const expected = a.plan[1]
     const cleared = sense(a,s.walls,config.capacity)
-    if (cleared && adaptive(a)) note('重新观测，清除失效障碍记忆')
+    if (cleared && adaptive(a)) note('Removed stale obstacles after a new scan')
     if (a.pos===a.goal) {
       if (a.goal===pickup) {
         a.goal=delivery
-        a.status='已取件'
-        note('取件完成，转向送达点')
+        a.status='Picked up'
+        note('Parcel collected. Heading to delivery.')
       } else {
         a.done=true
-        a.status='已送达'
+        a.status='Delivered'
         a.plan=[]
-        note('成功送达')
+        note('Delivery complete')
       }
     } else {
       if (a.type==='llm') {
@@ -205,29 +205,29 @@ function* tick(s,config) {
           a.memory.shift()
           a.plan=route(a.pos,a.goal,new Set(a.memory))
         }
-        note('路径中断，逐条撤销旧记忆')
+        note('No route. Releasing old observations one at a time.')
       }
       const next = a.plan[1]
-      a.status=a.goal===pickup?'前往取件':'前往送达'
+      a.status=a.goal===pickup?'To pickup':'To delivery'
       if (expected!==undefined && expected!==next && next!==undefined) {
         a.replans++
-        a.status='重新规划'
-        note('结合新观测切换路线')
+        a.status='Rerouting'
+        note('Changed route after a new observation')
       }
-      if (next===undefined) a.status='等待通路'
+      if (next===undefined) a.status='Waiting for a route'
       else if (slip) {
         a.slips++
         updateSpeed(a,null,note)
-        a.status='打滑重试'
-        note('移动失败，保留位置并重试')
+        a.status='Slip · Retrying'
+        note('Move failed. Holding position for retry.')
       } else {
         const pose=drive(a.pose,next,s.walls)
-        if (!pose) throw Error('底盘碰撞或目标不可达')
+        if (!pose) throw Error('Collision or unreachable target')
         const physics=config.physics || {mu:0.35,speed:3}
         const requested=a.feedback?.speed ?? physics.speed
         const command={...physics,speed:a.restartLimit ? Math.min(1.25,requested) : requested}
         if (a.restartLimit) {
-          note('驱动复位后试行 · '+command.speed+' m/s')
+          note('Test drive after restart · '+command.speed+' m/s')
           a.restartLimit=false
         }
         const leg=traverse(a.pos,next,s.walls,a.goal===delivery,command)
@@ -239,8 +239,8 @@ function* tick(s,config) {
         a.peakForce=Math.max(a.peakForce,leg.peak)
         if (leg.peak>0) {
           a.impacts++
-          a.status='碰撞后纠偏'
-          note('碰撞峰值 '+leg.peak.toFixed(0)+' N · 冲量 '+leg.impulse.toFixed(2)+' N·s')
+          a.status='Correcting after impact'
+          note('Peak impact '+leg.peak.toFixed(0)+' N · Impulse '+leg.impulse.toFixed(2)+' N·s')
         }
         a.pose=pose
         a.pos=next
@@ -248,9 +248,9 @@ function* tick(s,config) {
         a.plan.shift()
       }
     }
-    if (!a.done && s.tick===limit) a.status='超时'
+    if (!a.done && s.tick===limit) a.status='Timed out'
     // Preserve the predicted next move so the next observation can correct it.
-    if (!a.done && a.status==='已取件') sense(a,s.walls,config.capacity)
+    if (!a.done && a.status==='Picked up') sense(a,s.walls,config.capacity)
   }
 }
 

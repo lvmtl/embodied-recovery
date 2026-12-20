@@ -2,10 +2,10 @@
 import {create,advance,finished,summary} from './simulation.js'
 
 export const arms={
-  full:'完整恢复',instant:'取消二次确认',range:'关闭备用测距',drift:'关闭定位校准',
-  motor:'关闭驱动重启',speed:'关闭反馈调速',wait:'仅等待'
+  full:'Full recovery',instant:'Immediate action',range:'No backup sensor',drift:'No recalibration',
+  motor:'No drive restart',speed:'No speed feedback',wait:'Wait only'
 }
-export const profiles={standard:'标准混合',stress:'高故障负荷',clean:'无故障对照'}
+export const profiles={standard:'Standard',stress:'Stress',clean:'No faults'}
 export const defaults={seed:42,count:1000,profile:'standard',deadline:45}
 
 function mix(x) {
@@ -88,7 +88,7 @@ export function run(options={},progress=()=>{}) {
   const {seed,count,profile,deadline}=config
   if(!Number.isInteger(seed)||seed<0||seed>2147483647||
      !Number.isInteger(count)||count<1||count>10000||!Object.hasOwn(profiles,profile)||
-     !Number.isInteger(deadline)||deadline<25||deadline>150) throw Error('实验参数超出范围')
+     !Number.isInteger(deadline)||deadline<25||deadline>150) throw Error('Experiment parameters are out of range')
   const runs=[]
   for(let i=0;i<count;i++) {
     const scene=scenario(seed,i,profile)
