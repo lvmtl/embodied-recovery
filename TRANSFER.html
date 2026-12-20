@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Physics transfer study | Embodied Recovery</title>
+<link rel="stylesheet" href="benchmark.css">
+<header><div class="wrap"><b>Embodied Recovery</b><a href="benchmark.html">Benchmark</a><a href="./?compare=5">Five-policy lab</a></div></header>
+<main class="wrap">
+<div class="intro"><div><small>RESEARCH / V1.1</small><h1>Cross-engine recovery</h1></div><a href="https://github.com/lvmtl/embodied-recovery/blob/main/RESEARCH.md">Study protocol</a></div>
+<p>A learned speed selector trained in cannon-es is frozen and evaluated in both cannon-es and MuJoCo on ten held-out braking cases. Each controller reacts to the same prior 3 m/s probe. Probe impacts and costs are excluded.</p>
+<article><h2>Recovery attempt results</h2><p>These are precomputed experimental measurements, with 10 cases per policy and engine.</p>
+<div class="scroll"><table><thead><tr><th>Policy</th><th>cannon-es impacts</th><th>MuJoCo impacts</th><th>MuJoCo docking</th><th>MuJoCo time (s)</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="status" role="status">Loading report…</p><a href="transfer-v1.1.json" download>Download experiment JSON</a></article>
+<article><h2>Scope</h2><p>The experiment covers longitudinal braking of a simplified rigid body. The small held-out suite supports a preliminary transfer result. Full navigation, hardware failure recovery and real-world safety still require validation.</p></article>
+</main>
+<script type="module" src="transfer-report.js"></script>
+</html>

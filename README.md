@@ -6,6 +6,12 @@
 
 [![Robot E in the 3D warehouse after switching to backup ranging and passing a second check](recovery-demo.png)](https://lvmtl.github.io/embodied-recovery/?fault=1)
 
+## v1.1 research extension
+
+[Cross-engine results](https://lvmtl.github.io/embodied-recovery/TRANSFER.html) · [Literature review and experimental protocol](RESEARCH.md)
+
+A recovery speed selector learned from cannon-es outcomes and transferred without retraining to MuJoCo 3.3.7. In ten held-out braking cases it recorded zero impacts in both engines and docked in all ten. The fixed 3 m/s baseline recorded seven impacts in each engine. The comparison scores recovery attempts after an initial probe; the sample is small and the model is a simplified chassis.
+
 ## See a recovery in four clicks
 
 Open the [fault demo](https://lvmtl.github.io/embodied-recovery/?fault=1) and press **Step** three times. Before the third move, the range sensor stops reporting. Robot E switches to its backup. Press **Step** once more to see the new reading verified. The other robots wait for the original signal to return.

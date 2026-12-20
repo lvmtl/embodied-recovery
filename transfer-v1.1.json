@@ -1,0 +1,805 @@
+{
+  "version": "1.1.0",
+  "mujoco": "3.3.7",
+  "train_cases": [
+    [
+      0.5,
+      12,
+      1.56
+    ],
+    [
+      0.1,
+      12,
+      null
+    ],
+    [
+      0.35,
+      16,
+      1.5
+    ],
+    [
+      0.2,
+      12,
+      1.56
+    ],
+    [
+      0.2,
+      16,
+      1.56
+    ],
+    [
+      0.35,
+      12,
+      1.56
+    ],
+    [
+      0.5,
+      12,
+      null
+    ],
+    [
+      0.1,
+      12,
+      1.5
+    ],
+    [
+      0.7,
+      16,
+      null
+    ],
+    [
+      0.5,
+      16,
+      1.56
+    ],
+    [
+      0.7,
+      16,
+      1.56
+    ],
+    [
+      0.35,
+      12,
+      null
+    ],
+    [
+      0.1,
+      16,
+      null
+    ],
+    [
+      0.5,
+      16,
+      null
+    ],
+    [
+      0.35,
+      16,
+      null
+    ],
+    [
+      0.7,
+      16,
+      1.5
+    ],
+    [
+      0.2,
+      12,
+      null
+    ],
+    [
+      0.1,
+      16,
+      1.56
+    ],
+    [
+      0.5,
+      12,
+      1.5
+    ],
+    [
+      0.2,
+      16,
+      1.5
+    ]
+  ],
+  "test_cases": [
+    [
+      0.7,
+      12,
+      1.5
+    ],
+    [
+      0.2,
+      16,
+      null
+    ],
+    [
+      0.35,
+      12,
+      1.5
+    ],
+    [
+      0.2,
+      12,
+      1.5
+    ],
+    [
+      0.7,
+      12,
+      null
+    ],
+    [
+      0.1,
+      16,
+      1.5
+    ],
+    [
+      0.35,
+      16,
+      1.56
+    ],
+    [
+      0.7,
+      12,
+      1.56
+    ],
+    [
+      0.1,
+      12,
+      1.56
+    ],
+    [
+      0.5,
+      16,
+      1.5
+    ]
+  ],
+  "training_episodes": 6000,
+  "training_seed": 31,
+  "split_seed": 19,
+  "policy": [
+    {
+      "impact": false,
+      "overshoot_bin": 2,
+      "speed": 2
+    },
+    {
+      "impact": true,
+      "overshoot_bin": 3,
+      "speed": 2
+    },
+    {
+      "impact": false,
+      "overshoot_bin": 4,
+      "speed": 1.5
+    },
+    {
+      "impact": true,
+      "overshoot_bin": 1,
+      "speed": 2
+    },
+    {
+      "impact": true,
+      "overshoot_bin": 2,
+      "speed": 1.5
+    },
+    {
+      "impact": false,
+      "overshoot_bin": 3,
+      "speed": 2
+    }
+  ],
+  "cannon": {
+    "fixed": {
+      "n": 10,
+      "collisions": 7,
+      "docked": 10,
+      "mean_seconds": 0.9183333333333333,
+      "mean_cost": 3.718333333333333
+    },
+    "conservative": {
+      "n": 10,
+      "collisions": 0,
+      "docked": 10,
+      "mean_seconds": 1.0541666666666667,
+      "mean_cost": 1.0541666666666667
+    },
+    "rule": {
+      "n": 10,
+      "collisions": 1,
+      "docked": 10,
+      "mean_seconds": 0.9433333333333334,
+      "mean_cost": 1.3433333333333333
+    },
+    "learned": {
+      "n": 10,
+      "collisions": 0,
+      "docked": 10,
+      "mean_seconds": 0.9391666666666666,
+      "mean_cost": 0.9391666666666666
+    }
+  },
+  "mujoco_results": {
+    "fixed": {
+      "n": 10,
+      "collisions": 7,
+      "docked": 10,
+      "mean_seconds": 0.9433333333333336,
+      "mean_cost": 3.743333333333333
+    },
+    "conservative": {
+      "n": 10,
+      "collisions": 0,
+      "docked": 10,
+      "mean_seconds": 1.0966666666666665,
+      "mean_cost": 1.0966666666666665
+    },
+    "rule": {
+      "n": 10,
+      "collisions": 1,
+      "docked": 10,
+      "mean_seconds": 0.9691666666666666,
+      "mean_cost": 1.3691666666666666
+    },
+    "learned": {
+      "n": 10,
+      "collisions": 0,
+      "docked": 10,
+      "mean_seconds": 0.9791666666666666,
+      "mean_cost": 0.9791666666666666
+    }
+  },
+  "mujoco_legs": [
+    {
+      "mu": 0.7,
+      "mass": 12,
+      "clearance": 1.5,
+      "speed": 1,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 1.4416666666666667,
+      "overshoot": 0.0,
+      "docked": true
+    },
+    {
+      "mu": 0.7,
+      "mass": 12,
+      "clearance": 1.5,
+      "speed": 1.5,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 1.2,
+      "overshoot": 0.0,
+      "docked": true
+    },
+    {
+      "mu": 0.7,
+      "mass": 12,
+      "clearance": 1.5,
+      "speed": 2,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 0.8166666666666667,
+      "overshoot": 0.01592541260753122,
+      "docked": true
+    },
+    {
+      "mu": 0.7,
+      "mass": 12,
+      "clearance": 1.5,
+      "speed": 2.5,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 0.9333333333333333,
+      "overshoot": 0.05935498042964116,
+      "docked": true
+    },
+    {
+      "mu": 0.7,
+      "mass": 12,
+      "clearance": 1.5,
+      "speed": 3,
+      "impact": true,
+      "peak": 1381.5478895035067,
+      "seconds": 0.8833333333333333,
+      "overshoot": 0.09753500694031225,
+      "docked": true
+    },
+    {
+      "mu": 0.2,
+      "mass": 16,
+      "clearance": null,
+      "speed": 1,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 1.4583333333333333,
+      "overshoot": 0.0,
+      "docked": true
+    },
+    {
+      "mu": 0.2,
+      "mass": 16,
+      "clearance": null,
+      "speed": 1.5,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 1.0666666666666667,
+      "overshoot": 0.0368273655946858,
+      "docked": true
+    },
+    {
+      "mu": 0.2,
+      "mass": 16,
+      "clearance": null,
+      "speed": 2,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 1.0833333333333333,
+      "overshoot": 0.108920308138021,
+      "docked": true
+    },
+    {
+      "mu": 0.2,
+      "mass": 16,
+      "clearance": null,
+      "speed": 2.5,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 1.1333333333333333,
+      "overshoot": 0.18824498687238922,
+      "docked": true
+    },
+    {
+      "mu": 0.2,
+      "mass": 16,
+      "clearance": null,
+      "speed": 3,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 1.2083333333333333,
+      "overshoot": 0.26239393723088433,
+      "docked": true
+    },
+    {
+      "mu": 0.35,
+      "mass": 12,
+      "clearance": 1.5,
+      "speed": 1,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 1.4166666666666667,
+      "overshoot": 0.0,
+      "docked": true
+    },
+    {
+      "mu": 0.35,
+      "mass": 12,
+      "clearance": 1.5,
+      "speed": 1.5,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 0.9333333333333333,
+      "overshoot": 0.015293192483096352,
+      "docked": true
+    },
+    {
+      "mu": 0.35,
+      "mass": 12,
+      "clearance": 1.5,
+      "speed": 2,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 0.95,
+      "overshoot": 0.05871668965244026,
+      "docked": true
+    },
+    {
+      "mu": 0.35,
+      "mass": 12,
+      "clearance": 1.5,
+      "speed": 2.5,
+      "impact": true,
+      "peak": 1436.6110907829648,
+      "seconds": 0.8916666666666666,
+      "overshoot": 0.09309869689776962,
+      "docked": true
+    },
+    {
+      "mu": 0.35,
+      "mass": 12,
+      "clearance": 1.5,
+      "speed": 3,
+      "impact": true,
+      "peak": 2636.7099172852163,
+      "seconds": 0.8333333333333334,
+      "overshoot": 0.10262651581263138,
+      "docked": true
+    },
+    {
+      "mu": 0.2,
+      "mass": 12,
+      "clearance": 1.5,
+      "speed": 1,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 1.2666666666666666,
+      "overshoot": 0.0,
+      "docked": true
+    },
+    {
+      "mu": 0.2,
+      "mass": 12,
+      "clearance": 1.5,
+      "speed": 1.5,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 1.0083333333333333,
+      "overshoot": 0.03214625869805232,
+      "docked": true
+    },
+    {
+      "mu": 0.2,
+      "mass": 12,
+      "clearance": 1.5,
+      "speed": 2,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 0.9583333333333334,
+      "overshoot": 0.07073499528480465,
+      "docked": true
+    },
+    {
+      "mu": 0.2,
+      "mass": 12,
+      "clearance": 1.5,
+      "speed": 2.5,
+      "impact": true,
+      "peak": 1611.3261237324225,
+      "seconds": 0.8833333333333333,
+      "overshoot": 0.09902310304077622,
+      "docked": true
+    },
+    {
+      "mu": 0.2,
+      "mass": 12,
+      "clearance": 1.5,
+      "speed": 3,
+      "impact": true,
+      "peak": 2829.5505736073287,
+      "seconds": 0.8166666666666667,
+      "overshoot": 0.10185565752415981,
+      "docked": true
+    },
+    {
+      "mu": 0.7,
+      "mass": 12,
+      "clearance": null,
+      "speed": 1,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 1.4416666666666667,
+      "overshoot": 0.0,
+      "docked": true
+    },
+    {
+      "mu": 0.7,
+      "mass": 12,
+      "clearance": null,
+      "speed": 1.5,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 1.2,
+      "overshoot": 0.0,
+      "docked": true
+    },
+    {
+      "mu": 0.7,
+      "mass": 12,
+      "clearance": null,
+      "speed": 2,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 0.8166666666666667,
+      "overshoot": 0.01592541260753122,
+      "docked": true
+    },
+    {
+      "mu": 0.7,
+      "mass": 12,
+      "clearance": null,
+      "speed": 2.5,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 0.9333333333333333,
+      "overshoot": 0.05935498042964116,
+      "docked": true
+    },
+    {
+      "mu": 0.7,
+      "mass": 12,
+      "clearance": null,
+      "speed": 3,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 1.0083333333333333,
+      "overshoot": 0.12783001505985037,
+      "docked": true
+    },
+    {
+      "mu": 0.1,
+      "mass": 16,
+      "clearance": 1.5,
+      "speed": 1,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 1.2583333333333333,
+      "overshoot": 0.01566315124932438,
+      "docked": true
+    },
+    {
+      "mu": 0.1,
+      "mass": 16,
+      "clearance": 1.5,
+      "speed": 1.5,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 1.125,
+      "overshoot": 0.06713332403257377,
+      "docked": true
+    },
+    {
+      "mu": 0.1,
+      "mass": 16,
+      "clearance": 1.5,
+      "speed": 2,
+      "impact": true,
+      "peak": 1764.360546790795,
+      "seconds": 0.9833333333333333,
+      "overshoot": 0.09363100971652005,
+      "docked": true
+    },
+    {
+      "mu": 0.1,
+      "mass": 16,
+      "clearance": 1.5,
+      "speed": 2.5,
+      "impact": true,
+      "peak": 3003.4332107813443,
+      "seconds": 0.9,
+      "overshoot": 0.09379244625213135,
+      "docked": true
+    },
+    {
+      "mu": 0.1,
+      "mass": 16,
+      "clearance": 1.5,
+      "speed": 3,
+      "impact": true,
+      "peak": 4677.066513715306,
+      "seconds": 0.8333333333333334,
+      "overshoot": 0.10672831634921587,
+      "docked": true
+    },
+    {
+      "mu": 0.35,
+      "mass": 16,
+      "clearance": 1.56,
+      "speed": 1,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 1.4583333333333333,
+      "overshoot": 0.0,
+      "docked": true
+    },
+    {
+      "mu": 0.35,
+      "mass": 16,
+      "clearance": 1.56,
+      "speed": 1.5,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 0.9833333333333333,
+      "overshoot": 0.016802596481926058,
+      "docked": true
+    },
+    {
+      "mu": 0.35,
+      "mass": 16,
+      "clearance": 1.56,
+      "speed": 2,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 1.0083333333333333,
+      "overshoot": 0.061765882327830424,
+      "docked": true
+    },
+    {
+      "mu": 0.35,
+      "mass": 16,
+      "clearance": 1.56,
+      "speed": 2.5,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 1.0333333333333332,
+      "overshoot": 0.10977721356136882,
+      "docked": true
+    },
+    {
+      "mu": 0.35,
+      "mass": 16,
+      "clearance": 1.56,
+      "speed": 3,
+      "impact": true,
+      "peak": 2576.8775666457386,
+      "seconds": 0.9916666666666667,
+      "overshoot": 0.15199880656363507,
+      "docked": true
+    },
+    {
+      "mu": 0.7,
+      "mass": 12,
+      "clearance": 1.56,
+      "speed": 1,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 1.4416666666666667,
+      "overshoot": 0.0,
+      "docked": true
+    },
+    {
+      "mu": 0.7,
+      "mass": 12,
+      "clearance": 1.56,
+      "speed": 1.5,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 1.2,
+      "overshoot": 0.0,
+      "docked": true
+    },
+    {
+      "mu": 0.7,
+      "mass": 12,
+      "clearance": 1.56,
+      "speed": 2,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 0.8166666666666667,
+      "overshoot": 0.01592541260753122,
+      "docked": true
+    },
+    {
+      "mu": 0.7,
+      "mass": 12,
+      "clearance": 1.56,
+      "speed": 2.5,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 0.9333333333333333,
+      "overshoot": 0.05935498042964116,
+      "docked": true
+    },
+    {
+      "mu": 0.7,
+      "mass": 12,
+      "clearance": 1.56,
+      "speed": 3,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 1.0083333333333333,
+      "overshoot": 0.12783001505985037,
+      "docked": true
+    },
+    {
+      "mu": 0.1,
+      "mass": 12,
+      "clearance": 1.56,
+      "speed": 1,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 1.1833333333333333,
+      "overshoot": 0.010715621723925484,
+      "docked": true
+    },
+    {
+      "mu": 0.1,
+      "mass": 12,
+      "clearance": 1.56,
+      "speed": 1.5,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 1.0333333333333332,
+      "overshoot": 0.043185086000362416,
+      "docked": true
+    },
+    {
+      "mu": 0.1,
+      "mass": 12,
+      "clearance": 1.56,
+      "speed": 2,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 0.9833333333333333,
+      "overshoot": 0.0900867586578109,
+      "docked": true
+    },
+    {
+      "mu": 0.1,
+      "mass": 12,
+      "clearance": 1.56,
+      "speed": 2.5,
+      "impact": true,
+      "peak": 732.2149755738644,
+      "seconds": 0.9833333333333333,
+      "overshoot": 0.15446361325245883,
+      "docked": true
+    },
+    {
+      "mu": 0.1,
+      "mass": 12,
+      "clearance": 1.56,
+      "speed": 3,
+      "impact": true,
+      "peak": 2332.9895645926404,
+      "seconds": 0.8916666666666666,
+      "overshoot": 0.15633604022182035,
+      "docked": true
+    },
+    {
+      "mu": 0.5,
+      "mass": 16,
+      "clearance": 1.5,
+      "speed": 1,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 1.45,
+      "overshoot": 0.0,
+      "docked": true
+    },
+    {
+      "mu": 0.5,
+      "mass": 16,
+      "clearance": 1.5,
+      "speed": 1.5,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 1.2166666666666666,
+      "overshoot": 0.0,
+      "docked": true
+    },
+    {
+      "mu": 0.5,
+      "mass": 16,
+      "clearance": 1.5,
+      "speed": 2,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 0.9916666666666667,
+      "overshoot": 0.04240799202027201,
+      "docked": true
+    },
+    {
+      "mu": 0.5,
+      "mass": 16,
+      "clearance": 1.5,
+      "speed": 2.5,
+      "impact": false,
+      "peak": 0.0,
+      "seconds": 1.025,
+      "overshoot": 0.07492286791204306,
+      "docked": true
+    },
+    {
+      "mu": 0.5,
+      "mass": 16,
+      "clearance": 1.5,
+      "speed": 3,
+      "impact": true,
+      "peak": 2870.6825197930466,
+      "seconds": 0.9583333333333334,
+      "overshoot": 0.10085711201635439,
+      "docked": true
+    }
+  ]
+}
