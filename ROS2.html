@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROS 2 recovery | Embodied Recovery</title>
+<link rel="stylesheet" href="benchmark.css">
+<header><div class="wrap"><b>Embodied Recovery</b><a href="benchmark.html">Benchmark</a><a href="./?compare=5">Five-policy lab</a></div></header>
+<main class="wrap">
+<div class="intro"><div><small>RESEARCH / V1.2</small><h1>ROS 2 navigation and recovery</h1></div><a href="https://github.com/lvmtl/embodied-recovery/blob/main/ROS2.md">Run locally ↗</a></div>
+<p>Closed-loop simulated navigation, local obstacle mapping, fault diagnosis, verified recovery and learned speed selection. The online report shows recorded results; the ROS 2 executable runs locally.</p>
+<article><h2>Navigation reference runs</h2><div id="navigation">Loading…</div><p><a href="navigation-v1.2.json" download>Download navigation JSON</a></p></article>
+<article><h2>Expanded cross-engine transfer</h2><p>120 new physical cases, with fixed, conservative, rule-based and learned responses. The recovery measurements exclude the shared initial probe.</p>
+<div class="scroll"><table><thead><tr><th>Policy</th><th>Cannon impacts</th><th>MuJoCo impacts</th><th>Docked</th><th>Mean cost</th></tr></thead><tbody id="rows"></tbody></table></div><p><a href="transfer-v1.2.json" download>Download physical experiment JSON</a></p></article>
+</main>
+<script type="module" src="ros2-report.js"></script>
+</html>

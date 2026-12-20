@@ -1,0 +1,7 @@
+FROM ros:jazzy-ros-base
+RUN apt-get update && apt-get install -y --no-install-recommends python3-pip python3-venv && rm -rf /var/lib/apt/lists/*
+RUN python3 -m venv --system-site-packages /opt/recovery-env && /opt/recovery-env/bin/pip install mujoco==3.3.7
+ENV PATH=/opt/recovery-env/bin:$PATH
+WORKDIR /lab
+COPY autonomous.py mujoco_recovery.py ros2_recovery.py transfer-v1.1.json ./
+CMD ["python3","ros2_recovery.py"]

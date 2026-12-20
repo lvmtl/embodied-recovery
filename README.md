@@ -6,6 +6,12 @@
 
 [![Robot E in the 3D warehouse after switching to backup ranging and passing a second check](recovery-demo.png)](https://lvmtl.github.io/embodied-recovery/?fault=1)
 
+## v1.2 ROS 2 extension
+
+[ROS 2 experiment report](https://lvmtl.github.io/embodied-recovery/ROS2.html) · [Setup and protocol](ROS2.md)
+
+A ROS 2 Jazzy simulation controller navigates to pickup and delivery goals, diagnoses range, pose and drive faults, verifies repairs, and selects motion speed using the learned v1.1 policy. The extended transfer suite evaluates 120 new matched braking cases in two engines. The learned controller has 4 impacts in MuJoCo, versus 5 for the rule and zero for conservative speed. The 30 simulated warehouse episodes all delivered, and a persistent sensor failure triggered a safe stop.
+
 ## v1.1 research extension
 
 [Cross-engine results](https://lvmtl.github.io/embodied-recovery/TRANSFER.html) · [Literature review and experimental protocol](RESEARCH.md)

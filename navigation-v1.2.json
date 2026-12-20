@@ -1,0 +1,252 @@
+{
+  "normal": [
+    {
+      "delivered": true,
+      "stopped": false,
+      "cycles": 30,
+      "moves": 25,
+      "repairs": 3,
+      "impacts": 0
+    },
+    {
+      "delivered": true,
+      "stopped": false,
+      "cycles": 46,
+      "moves": 41,
+      "repairs": 3,
+      "impacts": 0
+    },
+    {
+      "delivered": true,
+      "stopped": false,
+      "cycles": 30,
+      "moves": 25,
+      "repairs": 3,
+      "impacts": 0
+    },
+    {
+      "delivered": true,
+      "stopped": false,
+      "cycles": 28,
+      "moves": 23,
+      "repairs": 3,
+      "impacts": 0
+    },
+    {
+      "delivered": true,
+      "stopped": false,
+      "cycles": 38,
+      "moves": 33,
+      "repairs": 3,
+      "impacts": 0
+    },
+    {
+      "delivered": true,
+      "stopped": false,
+      "cycles": 30,
+      "moves": 25,
+      "repairs": 3,
+      "impacts": 0
+    },
+    {
+      "delivered": true,
+      "stopped": false,
+      "cycles": 32,
+      "moves": 27,
+      "repairs": 3,
+      "impacts": 0
+    },
+    {
+      "delivered": true,
+      "stopped": false,
+      "cycles": 36,
+      "moves": 31,
+      "repairs": 3,
+      "impacts": 0
+    },
+    {
+      "delivered": true,
+      "stopped": false,
+      "cycles": 30,
+      "moves": 25,
+      "repairs": 3,
+      "impacts": 0
+    },
+    {
+      "delivered": true,
+      "stopped": false,
+      "cycles": 36,
+      "moves": 31,
+      "repairs": 3,
+      "impacts": 0
+    },
+    {
+      "delivered": true,
+      "stopped": false,
+      "cycles": 30,
+      "moves": 25,
+      "repairs": 3,
+      "impacts": 0
+    },
+    {
+      "delivered": true,
+      "stopped": false,
+      "cycles": 40,
+      "moves": 35,
+      "repairs": 3,
+      "impacts": 0
+    },
+    {
+      "delivered": true,
+      "stopped": false,
+      "cycles": 38,
+      "moves": 33,
+      "repairs": 3,
+      "impacts": 0
+    },
+    {
+      "delivered": true,
+      "stopped": false,
+      "cycles": 34,
+      "moves": 29,
+      "repairs": 3,
+      "impacts": 0
+    },
+    {
+      "delivered": true,
+      "stopped": false,
+      "cycles": 30,
+      "moves": 25,
+      "repairs": 3,
+      "impacts": 0
+    },
+    {
+      "delivered": true,
+      "stopped": false,
+      "cycles": 32,
+      "moves": 27,
+      "repairs": 3,
+      "impacts": 0
+    },
+    {
+      "delivered": true,
+      "stopped": false,
+      "cycles": 30,
+      "moves": 25,
+      "repairs": 3,
+      "impacts": 0
+    },
+    {
+      "delivered": true,
+      "stopped": false,
+      "cycles": 32,
+      "moves": 27,
+      "repairs": 3,
+      "impacts": 0
+    },
+    {
+      "delivered": true,
+      "stopped": false,
+      "cycles": 32,
+      "moves": 27,
+      "repairs": 3,
+      "impacts": 0
+    },
+    {
+      "delivered": true,
+      "stopped": false,
+      "cycles": 38,
+      "moves": 33,
+      "repairs": 3,
+      "impacts": 0
+    },
+    {
+      "delivered": true,
+      "stopped": false,
+      "cycles": 42,
+      "moves": 37,
+      "repairs": 3,
+      "impacts": 0
+    },
+    {
+      "delivered": true,
+      "stopped": false,
+      "cycles": 36,
+      "moves": 31,
+      "repairs": 3,
+      "impacts": 0
+    },
+    {
+      "delivered": true,
+      "stopped": false,
+      "cycles": 32,
+      "moves": 27,
+      "repairs": 3,
+      "impacts": 0
+    },
+    {
+      "delivered": true,
+      "stopped": false,
+      "cycles": 30,
+      "moves": 25,
+      "repairs": 3,
+      "impacts": 0
+    },
+    {
+      "delivered": true,
+      "stopped": false,
+      "cycles": 32,
+      "moves": 27,
+      "repairs": 3,
+      "impacts": 0
+    },
+    {
+      "delivered": true,
+      "stopped": false,
+      "cycles": 40,
+      "moves": 35,
+      "repairs": 3,
+      "impacts": 0
+    },
+    {
+      "delivered": true,
+      "stopped": false,
+      "cycles": 40,
+      "moves": 35,
+      "repairs": 3,
+      "impacts": 0
+    },
+    {
+      "delivered": true,
+      "stopped": false,
+      "cycles": 30,
+      "moves": 25,
+      "repairs": 3,
+      "impacts": 0
+    },
+    {
+      "delivered": true,
+      "stopped": false,
+      "cycles": 36,
+      "moves": 31,
+      "repairs": 3,
+      "impacts": 0
+    },
+    {
+      "delivered": true,
+      "stopped": false,
+      "cycles": 30,
+      "moves": 25,
+      "repairs": 3,
+      "impacts": 0
+    }
+  ],
+  "permanent": {
+    "delivered": false,
+    "stopped": true,
+    "cycles": 8,
+    "moves": 2,
+    "repairs": 0,
+    "impacts": 0
+  }
+}
