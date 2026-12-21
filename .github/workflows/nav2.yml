@@ -1,0 +1,22 @@
+name: Nav2 integration
+on:
+  push:
+    paths:
+      - 'Dockerfile.nav2'
+      - 'Dockerfile.ros2'
+      - 'nav2_*.py'
+      - 'bridge_smoke.py'
+      - 'continuous_*.py'
+      - 'continuous-v1.3.json'
+      - '.github/workflows/nav2.yml'
+  workflow_dispatch:
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f Dockerfile.ros2 -t embodied-recovery:jazzy .
+      - run: docker run --rm -v "$PWD:/lab:ro" embodied-recovery:jazzy python3 bridge_smoke.py
+      - run: docker build -f Dockerfile.nav2 -t embodied-recovery:nav2 .
+      - run: docker run --rm -v "$PWD:/lab:ro" embodied-recovery:nav2 python3 nav2_smoke.py
