@@ -6,6 +6,12 @@
 
 [![Robot E in the 3D warehouse after switching to backup ranging and passing a second check](recovery-demo.png)](https://lvmtl.github.io/embodied-recovery/?fault=1)
 
+## v1.3 continuous navigation
+
+[Continuous recovery report](https://lvmtl.github.io/embodied-recovery/NAV2.html) · [SLAM and Nav2 setup](NAV2.md)
+
+A continuous MuJoCo base exposes ROS 2 odometry, laser scans, velocity commands and TF. Official SLAM Toolbox and Nav2 launch through a reproducible integration harness. A learned speed selector was trained on 60 scenarios and evaluated on 120 held-out braking cases. It docked in 117 cases with zero impacts, matching the rule baseline while reducing average recovery time by 21.48%.
+
 ## v1.2 ROS 2 extension
 
 [ROS 2 experiment report](https://lvmtl.github.io/embodied-recovery/ROS2.html) · [Setup and protocol](ROS2.md)

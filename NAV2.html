@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Continuous navigation | Embodied Recovery</title>
+<link rel="stylesheet" href="benchmark.css">
+<header><div class="wrap"><b>Embodied Recovery</b><a href="benchmark.html">Benchmark</a><a href="./?compare=5">Five-policy lab</a></div></header>
+<main class="wrap"><div class="intro"><div><small>RESEARCH / V1.3</small><h1>Continuous navigation and learned recovery</h1></div><a href="https://github.com/lvmtl/embodied-recovery/blob/main/NAV2.md">Run and reproduce</a></div>
+<p>Explore the measured recovery outcomes from continuous MuJoCo motion. The ROS 2, SLAM Toolbox and Nav2 integration runs in a local Linux container.</p>
+<article><h2>Held-out continuous recovery cases</h2><p>60 training scenarios and 120 held-out scenarios. Duration is averaged over all attempts, including failures.</p>
+<div class="scroll"><table><thead><tr><th>Controller</th><th>Docked</th><th>Impacts</th><th>Mean seconds</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="status" role="status">Loading results…</p><a href="continuous-v1.3.json" download>Download episode data</a></article>
+</main><script type="module" src="nav2-report.js"></script></html>
