@@ -1,0 +1,57 @@
+[
+  {
+    "model": "mujoco",
+    "policy": "learned",
+    "permanent": false,
+    "state": "recovered",
+    "distance": 0.8,
+    "elapsed": 4.536,
+    "recovery_seconds": 1.349
+  },
+  {
+    "model": "mujoco",
+    "policy": "rule",
+    "permanent": false,
+    "state": "recovered",
+    "distance": 0.802,
+    "elapsed": 5.956,
+    "recovery_seconds": 1.347
+  },
+  {
+    "model": "mujoco",
+    "policy": "learned",
+    "permanent": true,
+    "state": "stopped",
+    "distance": 0.27,
+    "elapsed": 3.555,
+    "recovery_seconds": null
+  },
+  {
+    "model": "kinematic",
+    "policy": "learned",
+    "permanent": false,
+    "state": "recovered",
+    "distance": 0.802,
+    "elapsed": 4.418,
+    "recovery_seconds": 1.305
+  },
+  {
+    "model": "kinematic",
+    "policy": "rule",
+    "permanent": false,
+    "state": "recovered",
+    "distance": 0.801,
+    "elapsed": 5.955,
+    "recovery_seconds": 1.303
+  },
+  {
+    "model": "kinematic",
+    "policy": "learned",
+    "permanent": true,
+    "state": "stopped",
+    "distance": 0.222,
+    "elapsed": 3.154,
+    "recovery_seconds": null
+  }
+]
+

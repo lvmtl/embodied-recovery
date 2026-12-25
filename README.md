@@ -12,6 +12,12 @@ The demo enables automatic recovery only for E. Change **Automatic recovery** to
 
 [![Robot E in the 3D warehouse after switching to backup ranging and passing a second check](recovery-demo.png)](https://lvmtl.github.io/embodied-recovery/?fault=1)
 
+## Test recovery on your own ROS 2 simulator
+
+The same adapter handled temporary drive stalls and stopped on persistent stalls in two simulated bases. Connect a planner, odometry and laser scan using topic remapping. The adapter runs independently of the physics engine.
+
+[Integration guide](PORTABILITY.md) · [Six measured runs](portability-results.json) · [ROS 2 adapter](recovery_adapter.py)
+
 ## What the robot learns
 
 In 120 held-out MuJoCo braking trials, the learned controller and the rule-based controller each docked successfully 117 times with zero impacts. Mean attempt time fell from **2.12 to 1.67 seconds**. The conservative controller docked in all 120 trials in 4.07 seconds on average. These are simulated braking results.
