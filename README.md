@@ -1,34 +1,22 @@
 # Embodied Recovery
 
-**A browser-based benchmark for robot fault recovery.** When a warehouse robot loses its range sensor, should it switch to a backup, check again or wait? Embodied Recovery measures how those choices affect delivery, collisions and unnecessary repairs.
+**Inject a fault in a 3D warehouse and watch five robot policies respond.** When a warehouse robot loses its range sensor, should it switch to a backup, check again or wait? Embodied Recovery measures how those choices affect delivery, collisions and unnecessary repairs.
 
 [**Try the fault demo**](https://lvmtl.github.io/embodied-recovery/?fault=1) · [**Run the benchmark**](https://lvmtl.github.io/embodied-recovery/benchmark.html) · [Compare five policies](https://lvmtl.github.io/embodied-recovery/?compare=5) · [Experiment guide](GUIDE.md)
 
-[![Robot E in the 3D warehouse after switching to backup ranging and passing a second check](recovery-demo.png)](https://lvmtl.github.io/embodied-recovery/?fault=1)
-
-## v1.3 continuous navigation
-
-[Continuous recovery report](https://lvmtl.github.io/embodied-recovery/NAV2.html) · [SLAM and Nav2 setup](NAV2.md)
-
-A continuous MuJoCo base exposes ROS 2 odometry, laser scans, velocity commands and TF. Official SLAM Toolbox and Nav2 launch through a reproducible integration harness. A learned speed selector was trained on 60 scenarios and evaluated on 120 held-out braking cases. It docked in 117 cases with zero impacts, matching the rule baseline while reducing average recovery time by 21.48%.
-
-## v1.2 ROS 2 extension
-
-[ROS 2 experiment report](https://lvmtl.github.io/embodied-recovery/ROS2.html) · [Setup and protocol](ROS2.md)
-
-A ROS 2 Jazzy simulation controller navigates to pickup and delivery goals, diagnoses range, pose and drive faults, verifies repairs, and selects motion speed using the learned v1.1 policy. The extended transfer suite evaluates 120 new matched braking cases in two engines. The learned controller has 4 impacts in MuJoCo, versus 5 for the rule and zero for conservative speed. The 30 simulated warehouse episodes all delivered, and a persistent sensor failure triggered a safe stop.
-
-## v1.1 research extension
-
-[Cross-engine results](https://lvmtl.github.io/embodied-recovery/TRANSFER.html) · [Literature review and experimental protocol](RESEARCH.md)
-
-A recovery speed selector learned from cannon-es outcomes and transferred without retraining to MuJoCo 3.3.7. In ten held-out braking cases it recorded zero impacts in both engines and docked in all ten. The fixed 3 m/s baseline recorded seven impacts in each engine. The comparison scores recovery attempts after an initial probe; the sample is small and the model is a simplified chassis.
-
-## See a recovery in four clicks
+## Try a sensor failure in four clicks
 
 Open the [fault demo](https://lvmtl.github.io/embodied-recovery/?fault=1) and press **Step** three times. Before the third move, the range sensor stops reporting. Robot E switches to its backup. Press **Step** once more to see the new reading verified. The other robots wait for the original signal to return.
 
 The demo enables automatic recovery only for E. Change **Automatic recovery** to **All robots** to give every policy the same recovery tools. No installation, GPU or API key is required for the default demos.
+
+[![Robot E in the 3D warehouse after switching to backup ranging and passing a second check](recovery-demo.png)](https://lvmtl.github.io/embodied-recovery/?fault=1)
+
+## What the robot learns
+
+In 120 held-out MuJoCo braking trials, the learned controller and the rule-based controller each docked successfully 117 times with zero impacts. Mean attempt time fell from **2.12 to 1.67 seconds**. The conservative controller docked in all 120 trials in 4.07 seconds on average. These are simulated braking results.
+
+[Explore the results](https://lvmtl.github.io/embodied-recovery/NAV2.html) · [Training and ROS 2 setup](NAV2.md) · [SLAM and Nav2 test status](https://github.com/lvmtl/embodied-recovery/actions/workflows/nav2.yml) · [Earlier studies](VERSIONS.md)
 
 ## What can you measure?
 
@@ -87,3 +75,7 @@ node run-benchmark.mjs 10000 42 standard 45 standard-42
 Run `node --test simulation.test.mjs` to check the simulation. For the local web app, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [localhost:8000](http://127.0.0.1:8000/).
 
 [Tests](https://github.com/lvmtl/embodied-recovery/actions) · [MIT license](LICENSE) · [Three.js](THREE-LICENSE.txt) · [cannon-es](CANNON-LICENSE.txt)
+
+## Contribute
+
+Try a new fault schedule, report a surprising outcome or add a recovery policy. [Start with a reproducible example](CONTRIBUTING.md). If you use the lab in a class or experiment, a GitHub star helps others discover it.

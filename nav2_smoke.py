@@ -52,6 +52,11 @@ def run():
         params['controller_server']['ros__parameters']['enable_stamped_cmd_vel']=False
         params['velocity_smoother']['ros__parameters']['enable_stamped_cmd_vel']=False
         params['behavior_server']['ros__parameters']['enable_stamped_cmd_vel']=False
+        # The Jazzy collision monitor defaults to base_footprint. The planar
+        # bridge publishes odom -> base_link -> laser.
+        collision = params['collision_monitor']['ros__parameters']
+        collision['base_frame_id'] = 'base_link'
+        collision['enable_stamped_cmd_vel'] = False
         nav=directory/'nav.yaml'
         nav.write_text(yaml.safe_dump(params))
         slam_default=Path(get_package_share_directory('slam_toolbox'))/'config/mapper_params_online_async.yaml'

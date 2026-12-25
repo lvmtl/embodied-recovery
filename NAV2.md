@@ -20,7 +20,7 @@ The base is constrained to planar motion. Left and right wheel surface speeds ha
 
 ## Integration validation status
 
-The continuous bridge and the 120-case learning evaluation were verified locally. The local installation of full Nav2 and SLAM Toolbox was interrupted by an Ubuntu package mirror connection failure. The full navigation smoke test is provided through the dedicated GitHub Actions workflow. Check its latest run before treating end-to-end navigation as verified.
+The continuous bridge and 120-case learning evaluation passed locally. The first Linux integration run timed out because the collision monitor expected a missing base frame. The harness now uses the bridge's `base_link` frame. See the [integration workflow](https://github.com/lvmtl/embodied-recovery/actions/workflows/nav2.yml) for the current result.
 
 ## Independent ROS 2 bridge check
 
