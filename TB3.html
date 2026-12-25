@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TurtleBot3 recovery | Embodied Recovery</title>
+<link rel="stylesheet" href="benchmark.css">
+<header><div class="wrap"><b>Embodied Recovery</b><a href="benchmark.html">Benchmark</a><a href="./?compare=5">Five-policy lab</a></div></header>
+<main class="wrap">
+<div class="intro"><div><small>RESEARCH / V1.4</small><h1>TurtleBot3 recovery in Gazebo</h1></div>
+<a href="https://github.com/lvmtl/embodied-recovery/blob/main/TB3.md">Reproduce the tests ↗</a></div>
+<p>ROS 2 Jazzy connects the recovery adapter to a TurtleBot3 Burger in Gazebo Harmonic. These recorded trials use wheel odometry and simulated lidar. The fault gate interrupts the velocity command after 0.15 m of travel.</p>
+<article><h2>Recovery and stop checks</h2>
+<p>Latency measures wall-clock seconds from injection to the recovery or stop event. Distance includes travel before injection.</p>
+<div class="scroll"><table><thead><tr><th>Outage</th><th>Final state</th><th>Latency (s)</th><th>Distance (m)</th><th>Scans</th><th>Odometry samples</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="status" role="status">Loading results…</p><a href="tb3-results.json" download>Download measurements</a></article>
+<article><h2>What counts as a pass?</h2>
+<p>For a transient outage, the robot must retry and travel at least 0.50 m. For a persistent outage, the controller must latch a stop. The gate then reopens with a forward request still active. The test checks the commanded speed and measured motion independently.</p>
+<p>Each condition is a single straight-line simulation. These measurements describe the test setup and do not certify physical safety.</p></article>
+</main><script type="module" src="tb3-report.js"></script></html>

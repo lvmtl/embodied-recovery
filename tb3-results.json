@@ -1,0 +1,44 @@
+[
+  {
+    "model": "TurtleBot3 Burger",
+    "scenario": "transient",
+    "states": [
+      "missing_input",
+      "ready",
+      "retry",
+      "recovered"
+    ],
+    "wall_detected": true,
+    "retry_cap_mps": 0.22,
+    "scans": 24,
+    "odometry": 235,
+    "distance_m": 0.5015,
+    "last_output_mps": 0.18,
+    "speed_mps": 0.18000000000032157,
+    "recovery_s": 1.387,
+    "stop_s": null,
+    "verified": true
+  },
+  {
+    "model": "TurtleBot3 Burger",
+    "scenario": "permanent",
+    "states": [
+      "missing_input",
+      "ready",
+      "retry",
+      "stopped"
+    ],
+    "wall_detected": true,
+    "retry_cap_mps": 0.22,
+    "scans": 23,
+    "odometry": 223,
+    "distance_m": 0.155,
+    "last_output_mps": 0,
+    "speed_mps": 5.898059818321144e-14,
+    "recovery_s": null,
+    "stop_s": 2.222,
+    "verified": true,
+    "post_release_drift_m": 2.919886554764162e-14,
+    "post_release_peak_mps": 3.157196726277789e-13
+  }
+]

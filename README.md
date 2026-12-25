@@ -12,6 +12,12 @@ The demo enables automatic recovery only for E. Change **Automatic recovery** to
 
 [![Robot E in the 3D warehouse after switching to backup ranging and passing a second check](recovery-demo.png)](https://lvmtl.github.io/embodied-recovery/?fault=1)
 
+## TurtleBot3 in Gazebo · v1.4
+
+The same ROS 2 recovery adapter now runs with the official TurtleBot3 Burger model. In a transient command outage the robot resumed motion after 1.387 s. A persistent outage triggered a latched stop after 2.222 s. The robot stayed still when the test restored the command channel.
+
+[View the experiment](https://lvmtl.github.io/embodied-recovery/TB3.html) · [Reproduce both trials](TB3.md) · [Measurements](tb3-results.json)
+
 ## Test recovery on your own ROS 2 simulator
 
 The same adapter handled temporary drive stalls and stopped on persistent stalls in two simulated bases. Connect a planner, odometry and laser scan using topic remapping. The adapter runs independently of the physics engine.

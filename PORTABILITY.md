@@ -37,4 +37,4 @@ A forward demand above 0.1 m/s with measured speed below 0.035 m/s for 0.6 s tri
 
 The same ROS node ran on a continuous MuJoCo base and a separate first-order velocity model. Both received a 0.30 m/s request. At 0.20 m the plant suppressed drive for 1.25 s or indefinitely. The temporary cases had to reach 0.80 m with a recovery event. The persistent cases had to stop with a zero command. The simple plant uses synthetic range readings. The simulated actuator resumes independently after the temporary fault.
 
-[Measured results](portability-results.json) record one run per condition. Elapsed time includes startup. Recovery time runs from injection to the first recovered status. Timing varies with scheduling. The two models exercise the same message contract. Gazebo, TurtleBot and physical robots remain untested.
+[Measured results](portability-results.json) record one run per condition. Elapsed time includes startup. Recovery time runs from injection to the first recovered status. Timing varies with scheduling. The two models exercise the same message contract. The [TurtleBot3 Gazebo study](TB3.md) covers a third simulated base. Physical robots remain untested.

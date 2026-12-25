@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <world name="recovery">
+    <physics name="default" type="ignored">
+      <max_step_size>0.002</max_step_size>
+      <real_time_factor>1</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+    <model name="floor">
+      <static>true</static>
+      <link name="ground">
+        <collision name="plane"><geometry><plane><normal>0 0 1</normal><size>12 12</size></plane></geometry></collision>
+        <visual name="plane"><geometry><plane><normal>0 0 1</normal><size>12 12</size></plane></geometry></visual>
+      </link>
+    </model>
+    <model name="wall">
+      <static>true</static><pose>2.5 0 0.5 0 0 0</pose>
+      <link name="barrier">
+        <collision name="box"><geometry><box><size>0.1 4 1</size></box></geometry></collision>
+        <visual name="box"><geometry><box><size>0.1 4 1</size></box></geometry></visual>
+      </link>
+    </model>
+    <include>
+      <uri>model://turtlebot3_burger/model.sdf</uri>
+      <name>burger</name><pose>0 0 0.01 0 0 0</pose>
+    </include>
+  </world>
+</sdf>

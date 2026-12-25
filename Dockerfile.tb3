@@ -1,0 +1,11 @@
+FROM ros:jazzy-ros-base
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
+    rm -f /etc/apt/apt.conf.d/docker-clean && \
+    apt-get -o Acquire::Retries=5 update && \
+    apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
+    ros-jazzy-turtlebot3-gazebo libgl1-mesa-dri libegl-mesa0
+ENV LIBGL_ALWAYS_SOFTWARE=1 TURTLEBOT3_MODEL=burger
+WORKDIR /lab
+COPY recovery_adapter.py continuous-v1.3.json tb3_smoke.py tb3.world ./
+CMD ["python3","tb3_smoke.py"]
